@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrepPal - Disaster Preparedness Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            /* Pastel-Dark Theme Colors */
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --bg-secondary: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --bg-card: rgba(255, 255, 255, 0.15);
+            --bg-card-hover: rgba(255, 255, 255, 0.25);
+            --bg-dark: rgba(30, 30, 50, 0.9);
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --text-light: #ffffff;
+            --accent-pink: #ff9a9e;
+            --accent-blue: #a8edea;
+            --accent-purple: #d299c2;
+            --accent-green: #89f7fe;
+            --shadow-soft: 0 20px 40px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 25px 50px rgba(0, 0, 0, 0.15);
+            --border-radius: 24px;
+            --border-radius-small: 16px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated Background Elements */
+        .bg-decoration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .floating-shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        
+        .floating-shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+        
+        .floating-shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        .game-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            max-width: 900px;
+            width: 90%;
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+        
+        .game-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff9a9e, #fecfef, #fecfef, #a8edea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+            text-shadow: 0 0 30px rgba(255, 154, 158, 0.3);
+        }
+        
+        @keyframes titleGlow {
+            from { filter: brightness(1) drop-shadow(0 0 10px rgba(255, 154, 158, 0.3)); }
+            to { filter: brightness(1.2) drop-shadow(0 0 20px rgba(255, 154, 158, 0.5)); }
+        }
+        
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1.2rem;
+            font-weight: 300;
+            opacity: 0.9;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Audio Controls */
+        .audio-controls {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            z-index: 100;
+        }
+        
+        .audio-btn {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 0.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .audio-btn:hover {
+            background: var(--bg-card-hover);
+            transform: scale(1.05);
+        }
+        
+        .audio-btn.active {
+            background: var(--accent-green);
+            color: var(--text-primary);
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.95);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .category-section {
+            margin: 2.5rem 0;
+        }
+        
+        .category-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--bg-dark);
+            border-radius: var(--border-radius-small);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .level-select {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        
+        .level-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius-small);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .level-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .level-card:hover::before {
+            left: 100%;
+        }
+        
+        .level-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .level-card:active {
+            transform: translateY(-4px) scale(0.98);
+        }
+        
+        /* Specific level card gradients */
+        .level-card.earthquake { background: linear-gradient(135deg, rgba(253, 203, 110, 0.3), rgba(225, 112, 85, 0.3)); }
+        .level-card.flood { background: linear-gradient(135deg, rgba(116, 185, 255, 0.3), rgba(9, 132, 227, 0.3)); }
+        .level-card.wildfire { background: linear-gradient(135deg, rgba(253, 121, 168, 0.3), rgba(232, 67, 147, 0.3)); }
+        .level-card.fire { background: linear-gradient(135deg, rgba(255, 118, 117, 0.3), rgba(214, 48, 49, 0.3)); }
+        .level-card.industrial { background: linear-gradient(135deg, rgba(162, 155, 254, 0.3), rgba(108, 92, 231, 0.3)); }
+        .level-card.terrorist { background: linear-gradient(135deg, rgba(99, 110, 114, 0.3), rgba(45, 52, 54, 0.3)); }
+        .level-card.pollution { background: linear-gradient(135deg, rgba(0, 184, 148, 0.3), rgba(0, 206, 201, 0.3)); }
+        .level-card.climate { background: linear-gradient(135deg, rgba(253, 203, 110, 0.3), rgba(225, 112, 85, 0.3)); }
+        
+        .level-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: block;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .level-name {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .level-description {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.4;
+        }
+        
+        /* Game Screen Styles */
+        .game-screen {
+            text-align: center;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            background: var(--bg-dark);
+            padding: 1.5rem;
+            border-radius: var(--border-radius-small);
+            backdrop-filter: blur(10px);
+        }
+        
+        .scenario-info {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .scenario-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .scenario-description {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .game-stats {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .stat {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            font-weight: 600;
+            color: var(--text-light);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .timer {
+            background: linear-gradient(135deg, var(--accent-pink), #fd79a8);
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .score {
+            background: linear-gradient(135deg, var(--accent-green), #00cec9);
+        }
+        
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            height: 12px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+            height: 100%;
+            border-radius: 12px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(137, 247, 254, 0.4);
+        }
+        
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius-small);
+            backdrop-filter: blur(5px);
+        }
+        
+        .items-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .items-grid::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        .items-grid::-webkit-scrollbar-thumb {
+            background: var(--accent-purple);
+            border-radius: 4px;
+        }
+        
+        .item {
+            background: var(--bg-card);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius-small);
+            padding: 1.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .item::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.4s ease;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .item:hover::before {
+            width: 200px;
+            height: 200px;
+        }
+        
+        .item:hover {
+            transform: translateY(-5px) scale(1.05);
+            border-color: var(--accent-blue);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .item.correct {
+            border-color: var(--accent-green);
+            background: linear-gradient(135deg, rgba(137, 247, 254, 0.3), rgba(0, 206, 201, 0.3));
+            animation: correctPulse 0.8s ease;
+        }
+        
+        .item.incorrect {
+            border-color: var(--accent-pink);
+            background: linear-gradient(135deg, rgba(255, 154, 158, 0.3), rgba(253, 121, 168, 0.3));
+            animation: incorrectShake 0.8s ease;
+        }
+        
+        .item.collected {
+            opacity: 0.6;
+            pointer-events: none;
+            transform: scale(0.9);
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1.05); }
+            75% { transform: scale(1.1); }
+        }
+        
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+            20%, 40%, 60%, 80% { transform: translateX(8px); }
+        }
+        
+        .item-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            display: block;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+        
+        .item-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-light);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Button Styles */
+        .btn {
+            background: linear-gradient(135deg, var(--accent-blue), #0984e3);
+            color: var(--text-light);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            margin: 0.5rem;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(116, 185, 255, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--accent-purple), #6c5ce7);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 15px 30px rgba(162, 155, 254, 0.4);
+        }
+        
+        /* Results Screen */
+        .results-screen {
+            text-align: center;
+        }
+        
+        .results-emoji {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            animation: celebrationBounce 1s ease-in-out;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+        }
+        
+        @keyframes celebrationBounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(-5deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.2) rotate(-3deg); }
+        }
+        
+        .results-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-light);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .results-score {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .feedback {
+            background: var(--bg-dark);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-small);
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: left;
+        }
+        
+        .feedback h3 {
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            font-family: 'Poppins', sans-serif;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .feedback-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feedback-list li {
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.5;
+        }
+        
+        .feedback-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .instructions {
+            background: var(--bg-dark);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-small);
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: left;
+        }
+        
+        .instructions h3 {
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            font-family: 'Poppins', sans-serif;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .instructions ul {
+            color: rgba(255, 255, 255, 0.9);
+            padding-left: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .instructions li {
+            margin-bottom: 0.75rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 1.5rem;
+                margin: 1rem;
+            }
+            
+            .game-title {
+                font-size: 2.5rem;
+            }
+            
+            .items-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+                gap: 1rem;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .game-stats {
+                justify-content: center;
+            }
+            
+            .level-select {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+        }
+        
+        /* Enhanced Accessibility for Blind and Disabled Students */
+        .item:focus, .btn:focus, .level-card:focus, .audio-btn:focus {
+            outline: 4px solid #ffff00;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 2px #000000, 0 0 20px rgba(255, 255, 0, 0.8);
+            transform: scale(1.05);
+        }
+        
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --bg-card: rgba(255, 255, 255, 0.95);
+                --bg-card-hover: rgba(255, 255, 255, 1);
+                --text-primary: #000000;
+                --text-secondary: #000000;
+                --text-light: #000000;
+            }
+            
+            .game-container {
+                border: 3px solid #000000;
+                background: rgba(255, 255, 255, 0.98);
+            }
+            
+            .item, .btn, .level-card {
+                border: 2px solid #000000;
+                background: #ffffff;
+                color: #000000;
+            }
+        }
+        
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            
+            .floating-shape {
+                animation: none;
+            }
+        }
+        
+        /* Large text support */
+        @media (min-resolution: 2dppx) {
+            .game-title {
+                font-size: 4rem;
+            }
+            
+            .item-name, .level-name {
+                font-size: 1.1rem;
+                font-weight: 600;
+            }
+        }
+        
+        /* Screen reader support */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        .speaking-indicator {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: pulse 1s infinite;
+            display: none;
+        }
+        
+        body.speaking .speaking-indicator {
+            display: block;
+        }
+        
+        /* Keyboard navigation enhancements */
+        .keyboard-help {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            max-width: 300px;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .keyboard-help.show {
+            display: block;
+        }
+        
+        /* Focus trap for modals */
+        .focus-trap {
+            position: relative;
+        }
+        
+        /* Enhanced button states for accessibility */
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #cccccc;
+        }
+        
+        .btn[aria-pressed="true"] {
+            background: var(--accent-green);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Audio feedback visual indicators */
+        .audio-feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            z-index: 2000;
+            display: none;
+            text-align: center;
+        }
+        
+        .audio-feedback.show {
+            display: block;
+            animation: fadeInOut 2s ease-in-out;
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            20%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        /* Color blind friendly indicators */
+        .item.correct::after {
+            content: "✓";
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 1.5rem;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .item.incorrect::after {
+            content: "✗";
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 1.5rem;
+            color: #f44336;
+            font-weight: bold;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent-blue);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-decoration">
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+    </div>
+
+    <!-- Accessibility Elements -->
+    <div class="speaking-indicator" id="speakingIndicator" aria-live="polite">
+        🔊 Speaking...
+    </div>
+    
+    <div class="audio-feedback" id="audioFeedback" aria-live="assertive"></div>
+    
+    <div class="keyboard-help" id="keyboardHelp">
+        <strong>Keyboard Shortcuts:</strong><br>
+        • Tab/Shift+Tab: Navigate<br>
+        • Enter/Space: Select<br>
+        • V: Toggle Voice<br>
+        • M: Toggle Music<br>
+        • H: Show/Hide Help<br>
+        • Escape: Main Menu
+    </div>
+
+    <div class="game-container" role="main">
+        <!-- Audio Controls -->
+        <div class="audio-controls" role="toolbar" aria-label="Audio Controls">
+            <button class="audio-btn" id="musicToggle" onclick="toggleMusic()" 
+                    title="Toggle Forest Background Music" 
+                    aria-label="Toggle forest nature sounds with birds chirping"
+                    aria-pressed="false">
+                🎵
+            </button>
+            <button class="audio-btn" id="voiceToggle" onclick="toggleVoice()" 
+                    title="Toggle Voice Narration" 
+                    aria-label="Toggle enhanced voice narration for accessibility"
+                    aria-pressed="false">
+                🔊
+            </button>
+        </div>
+
+        <div class="header">
+            <h1 class="game-title">PrepPal 🎮</h1>
+            <p class="subtitle">Master disaster preparedness through immersive gameplay</p>
+        </div>
+
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen active">
+            <div class="instructions">
+                <h3>🎯 How to Play PrepPal</h3>
+                <ul>
+                    <li>🎮 Choose from 16 realistic disaster scenarios</li>
+                    <li>⚡ Collect the RIGHT survival items before time runs out</li>
+                    <li>❌ Avoid wrong items - they'll reduce your score</li>
+                    <li>🏆 Earn bonus points for speed and accuracy</li>
+                    <li>📚 Learn life-saving preparedness tips with each choice</li>
+                    <li>🔊 Enable voice narration for an immersive experience</li>
+                </ul>
+            </div>
+            
+            <div class="category-section">
+                <h3 class="category-title">🌍 Natural Disasters</h3>
+                <div class="level-select">
+                    <button class="level-card earthquake" onclick="startLevel('earthquake')" aria-label="Start Earthquake Level">
+                        <span class="level-emoji">🏠</span>
+                        <div class="level-name">Earthquake</div>
+                        <div class="level-description">Master indoor safety and protection techniques</div>
+                    </button>
+                    
+                    <button class="level-card flood" onclick="startLevel('flood')" aria-label="Start Flood Level">
+                        <span class="level-emoji">🌊</span>
+                        <div class="level-name">Floods</div>
+                        <div class="level-description">Navigate rising waters and evacuation</div>
+                    </button>
+                    
+                    <button class="level-card drought" onclick="startLevel('drought')" aria-label="Start Drought Level">
+                        <span class="level-emoji">🏜️</span>
+                        <div class="level-name">Droughts</div>
+                        <div class="level-description">Water conservation and survival strategies</div>
+                    </button>
+                    
+                    <button class="level-card cyclone" onclick="startLevel('cyclone')" aria-label="Start Cyclone Level">
+                        <span class="level-emoji">🌀</span>
+                        <div class="level-name">Cyclones</div>
+                        <div class="level-description">Hurricane preparedness and safety</div>
+                    </button>
+                    
+                    <button class="level-card heatwave" onclick="startLevel('heatwave')" aria-label="Start Heat Wave Level">
+                        <span class="level-emoji">🥵</span>
+                        <div class="level-name">Heat Waves</div>
+                        <div class="level-description">Beat extreme temperatures safely</div>
+                    </button>
+                    
+                    <button class="level-card tsunami" onclick="startLevel('tsunami')" aria-label="Start Tsunami Level">
+                        <span class="level-emoji">🌊</span>
+                        <div class="level-name">Tsunamis</div>
+                        <div class="level-description">Rapid coastal evacuation protocols</div>
+                    </button>
+                    
+                    <button class="level-card landslide" onclick="startLevel('landslide')" aria-label="Start Landslide Level">
+                        <span class="level-emoji">⛰️</span>
+                        <div class="level-name">Landslides</div>
+                        <div class="level-description">Slope stability and escape routes</div>
+                    </button>
+                    
+                    <button class="level-card wildfire" onclick="startLevel('wildfire')" aria-label="Start Wildfire Level">
+                        <span class="level-emoji">🔥</span>
+                        <div class="level-name">Drought Fires</div>
+                        <div class="level-description">Wildfire evacuation essentials</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="category-section">
+                <h3 class="category-title">🏭 Human-Caused Disasters</h3>
+                <div class="level-select">
+                    <button class="level-card industrial" onclick="startLevel('industrial')" aria-label="Start Industrial Accident Level">
+                        <span class="level-emoji">🏭</span>
+                        <div class="level-name">Industrial Accidents</div>
+                        <div class="level-description">Chemical spill response and safety</div>
+                    </button>
+                    
+                    <button class="level-card collapse" onclick="startLevel('collapse')" aria-label="Start Building Collapse Level">
+                        <span class="level-emoji">🏢</span>
+                        <div class="level-name">Building Collapses</div>
+                        <div class="level-description">Structural failure survival tactics</div>
+                    </button>
+                    
+                    <button class="level-card fire" onclick="startLevel('fire')" aria-label="Start Fire Safety Level">
+                        <span class="level-emoji">🚨</span>
+                        <div class="level-name">Building Fires</div>
+                        <div class="level-description">Safe evacuation from burning buildings</div>
+                    </button>
+                    
+                    <button class="level-card urbanflood" onclick="startLevel('urbanflood')" aria-label="Start Urban Flooding Level">
+                        <span class="level-emoji">🏙️</span>
+                        <div class="level-name">Urban Flooding</div>
+                        <div class="level-description">City drainage system failures</div>
+                    </button>
+                    
+                    <button class="level-card stampede" onclick="startLevel('stampede')" aria-label="Start Stampede Level">
+                        <span class="level-emoji">👥</span>
+                        <div class="level-name">Stampedes</div>
+                        <div class="level-description">Crowd safety and surge survival</div>
+                    </button>
+                    
+                    <button class="level-card pollution" onclick="startLevel('pollution')" aria-label="Start Air Quality Level">
+                        <span class="level-emoji">😷</span>
+                        <div class="level-name">Air Pollution</div>
+                        <div class="level-description">Toxic air protection strategies</div>
+                    </button>
+                    
+                    <button class="level-card terrorist" onclick="startLevel('terrorist')" aria-label="Start Security Threat Level">
+                        <span class="level-emoji">🛡️</span>
+                        <div class="level-name">Security Threats</div>
+                        <div class="level-description">Personal safety during attacks</div>
+                    </button>
+                    
+                    <button class="level-card climate" onclick="startLevel('climate')" aria-label="Start Climate Impact Level">
+                        <span class="level-emoji">🌡️</span>
+                        <div class="level-name">Climate Impact</div>
+                        <div class="level-description">Adapting to climate change effects</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div class="game-header">
+                <div class="scenario-info">
+                    <h2 class="scenario-title" id="scenarioTitle"></h2>
+                    <p class="scenario-description" id="scenarioDescription"></p>
+                </div>
+                <div class="game-stats">
+                    <div class="stat timer" id="timer">⏰ 60s</div>
+                    <div class="stat score" id="score">🏆 0</div>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="items-grid" id="itemsGrid"></div>
+            
+            <button class="btn btn-secondary" onclick="showHome()">🏠 Back to Menu</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="screen">
+            <div class="results-emoji" id="resultsEmoji">🎉</div>
+            <h2 class="results-title" id="resultsTitle">Outstanding Performance!</h2>
+            <p class="results-score" id="resultsScore">Score: 0/0</p>
+            
+            <div class="feedback" id="feedback">
+                <h3>📚 Knowledge Gained</h3>
+                <ul class="feedback-list" id="feedbackList"></ul>
+            </div>
+            
+            <div>
+                <button class="btn" onclick="restartLevel()">🔄 Try Again</button>
+                <button class="btn btn-secondary" onclick="showHome()">🏠 Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let currentLevel = null;
+        let gameTimer = null;
+        let timeLeft = 60;
+        let score = 0;
+        let totalItems = 0;
+        let collectedItems = [];
+        let correctItems = [];
+        let incorrectItems = [];
+        let musicEnabled = false;
+        let voiceEnabled = false;
+        let audioContext = null;
+        let backgroundMusic = null;
+
+        // Initialize audio context
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        }
+
+        // Enhanced bird chirping background music with multiple species
+        function createBackgroundMusic() {
+            if (!audioContext) return;
+
+            // Create multiple bird species and nature layers
+            const robinOscillator = audioContext.createOscillator();
+            const sparrowOscillator = audioContext.createOscillator();
+            const cardinalOscillator = audioContext.createOscillator();
+            const wrenOscillator = audioContext.createOscillator();
+            const windOscillator = audioContext.createOscillator();
+            
+            const robinGain = audioContext.createGain();
+            const sparrowGain = audioContext.createGain();
+            const cardinalGain = audioContext.createGain();
+            const wrenGain = audioContext.createGain();
+            const windGain = audioContext.createGain();
+            
+            const robinFilter = audioContext.createBiquadFilter();
+            const sparrowFilter = audioContext.createBiquadFilter();
+            const cardinalFilter = audioContext.createBiquadFilter();
+            const wrenFilter = audioContext.createBiquadFilter();
+            const windFilter = audioContext.createBiquadFilter();
+
+            // Robin chirping (melodic, mid-range)
+            robinOscillator.type = 'sine';
+            robinOscillator.frequency.setValueAtTime(1000, audioContext.currentTime);
+            robinFilter.type = 'bandpass';
+            robinFilter.frequency.setValueAtTime(1200, audioContext.currentTime);
+            robinFilter.Q.setValueAtTime(8, audioContext.currentTime);
+            robinGain.gain.setValueAtTime(0, audioContext.currentTime);
+
+            // Sparrow chirping (quick, high-pitched)
+            sparrowOscillator.type = 'triangle';
+            sparrowOscillator.frequency.setValueAtTime(1500, audioContext.currentTime);
+            sparrowFilter.type = 'bandpass';
+            sparrowFilter.frequency.setValueAtTime(1800, audioContext.currentTime);
+            sparrowFilter.Q.setValueAtTime(12, audioContext.currentTime);
+            sparrowGain.gain.setValueAtTime(0, audioContext.currentTime);
+
+            // Cardinal chirping (clear, whistling)
+            cardinalOscillator.type = 'sine';
+            cardinalOscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            cardinalFilter.type = 'bandpass';
+            cardinalFilter.frequency.setValueAtTime(950, audioContext.currentTime);
+            cardinalFilter.Q.setValueAtTime(6, audioContext.currentTime);
+            cardinalGain.gain.setValueAtTime(0, audioContext.currentTime);
+
+            // Wren chirping (trilling, complex)
+            wrenOscillator.type = 'sawtooth';
+            wrenOscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+            wrenFilter.type = 'bandpass';
+            wrenFilter.frequency.setValueAtTime(1400, audioContext.currentTime);
+            wrenFilter.Q.setValueAtTime(10, audioContext.currentTime);
+            wrenGain.gain.setValueAtTime(0, audioContext.currentTime);
+
+            // Gentle wind (subtle background)
+            windOscillator.type = 'sine';
+            windOscillator.frequency.setValueAtTime(60, audioContext.currentTime);
+            windOscillator.frequency.exponentialRampToValueAtTime(90, audioContext.currentTime + 20);
+            windOscillator.frequency.exponentialRampToValueAtTime(60, audioContext.currentTime + 40);
+            windFilter.type = 'lowpass';
+            windFilter.frequency.setValueAtTime(150, audioContext.currentTime);
+            windGain.gain.setValueAtTime(0.02, audioContext.currentTime);
+
+            // Connect all audio nodes
+            robinOscillator.connect(robinFilter);
+            robinFilter.connect(robinGain);
+            robinGain.connect(audioContext.destination);
+
+            sparrowOscillator.connect(sparrowFilter);
+            sparrowFilter.connect(sparrowGain);
+            sparrowGain.connect(audioContext.destination);
+
+            cardinalOscillator.connect(cardinalFilter);
+            cardinalFilter.connect(cardinalGain);
+            cardinalGain.connect(audioContext.destination);
+
+            wrenOscillator.connect(wrenFilter);
+            wrenFilter.connect(wrenGain);
+            wrenGain.connect(audioContext.destination);
+
+            windOscillator.connect(windFilter);
+            windFilter.connect(windGain);
+            windGain.connect(audioContext.destination);
+
+            // Start all oscillators
+            robinOscillator.start();
+            sparrowOscillator.start();
+            cardinalOscillator.start();
+            wrenOscillator.start();
+            windOscillator.start();
+
+            // Create realistic bird chirping patterns for different species
+            function createRobinSong(delay) {
+                setTimeout(() => {
+                    // Robin's melodic phrase pattern
+                    robinGain.gain.setValueAtTime(0.12, audioContext.currentTime);
+                    robinOscillator.frequency.setValueAtTime(1000, audioContext.currentTime);
+                    robinOscillator.frequency.linearRampToValueAtTime(1200, audioContext.currentTime + 0.2);
+                    robinOscillator.frequency.linearRampToValueAtTime(900, audioContext.currentTime + 0.4);
+                    robinOscillator.frequency.linearRampToValueAtTime(1100, audioContext.currentTime + 0.6);
+                    robinGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.8);
+                }, delay);
+            }
+
+            function createSparrowChirp(delay) {
+                setTimeout(() => {
+                    // Sparrow's quick chirp pattern
+                    sparrowGain.gain.setValueAtTime(0.08, audioContext.currentTime);
+                    sparrowOscillator.frequency.setValueAtTime(1500, audioContext.currentTime);
+                    sparrowOscillator.frequency.linearRampToValueAtTime(1800, audioContext.currentTime + 0.1);
+                    sparrowOscillator.frequency.linearRampToValueAtTime(1400, audioContext.currentTime + 0.15);
+                    sparrowGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.2);
+                }, delay);
+            }
+
+            function createCardinalWhistle(delay) {
+                setTimeout(() => {
+                    // Cardinal's clear whistle
+                    cardinalGain.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    cardinalOscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    cardinalOscillator.frequency.linearRampToValueAtTime(950, audioContext.currentTime + 0.3);
+                    cardinalOscillator.frequency.linearRampToValueAtTime(800, audioContext.currentTime + 0.6);
+                    cardinalGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.7);
+                }, delay);
+            }
+
+            function createWrenTrill(delay) {
+                setTimeout(() => {
+                    // Wren's complex trill
+                    wrenGain.gain.setValueAtTime(0.06, audioContext.currentTime);
+                    for (let i = 0; i < 8; i++) {
+                        const time = audioContext.currentTime + (i * 0.05);
+                        wrenOscillator.frequency.setValueAtTime(1200 + (i % 2) * 200, time);
+                    }
+                    wrenGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.4);
+                }, delay);
+            }
+
+            // Schedule realistic bird activity patterns
+            // Morning chorus - more active birds
+            for (let i = 0; i < 15; i++) {
+                createRobinSong(Math.random() * 45000);
+                createSparrowChirp(Math.random() * 45000);
+                createCardinalWhistle(Math.random() * 45000);
+                createWrenTrill(Math.random() * 45000);
+            }
+
+            // Add some call-and-response patterns between birds
+            for (let i = 0; i < 8; i++) {
+                const baseTime = Math.random() * 40000;
+                createRobinSong(baseTime);
+                createCardinalWhistle(baseTime + 1000 + Math.random() * 2000);
+                createSparrowChirp(baseTime + 3000 + Math.random() * 1000);
+            }
+
+            // Occasional distant bird calls
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    // Distant bird (lower volume, different frequency)
+                    const distantGain = audioContext.createGain();
+                    const distantOsc = audioContext.createOscillator();
+                    const distantFilter = audioContext.createBiquadFilter();
+                    
+                    distantOsc.type = 'sine';
+                    distantOsc.frequency.setValueAtTime(600 + Math.random() * 400, audioContext.currentTime);
+                    distantFilter.type = 'lowpass';
+                    distantFilter.frequency.setValueAtTime(800, audioContext.currentTime);
+                    distantGain.gain.setValueAtTime(0.03, audioContext.currentTime);
+                    
+                    distantOsc.connect(distantFilter);
+                    distantFilter.connect(distantGain);
+                    distantGain.connect(audioContext.destination);
+                    
+                    distantOsc.start();
+                    distantGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 1.5);
+                    distantOsc.stop(audioContext.currentTime + 1.5);
+                }, Math.random() * 45000);
+            }
+
+            // Loop the bird chorus
+            setTimeout(() => {
+                robinOscillator.stop();
+                sparrowOscillator.stop();
+                cardinalOscillator.stop();
+                wrenOscillator.stop();
+                windOscillator.stop();
+                if (musicEnabled) {
+                    createBackgroundMusic();
+                }
+            }, 45000);
+
+            return { robinOscillator, sparrowOscillator, cardinalOscillator, wrenOscillator, windOscillator };
+        }
+
+        function toggleMusic() {
+            initAudio();
+            musicEnabled = !musicEnabled;
+            const btn = document.getElementById('musicToggle');
+            
+            if (musicEnabled) {
+                btn.classList.add('active');
+                btn.textContent = '🎵';
+                btn.setAttribute('aria-pressed', 'true');
+                btn.setAttribute('aria-label', 'Disable forest nature sounds with birds chirping');
+                backgroundMusic = createBackgroundMusic();
+                speakInstruction("Forest background music enabled. You'll hear gentle wind, rustling leaves, and birds chirping to create a calming nature atmosphere.");
+                showVisualFeedback("🎵 Forest Music ON", "success");
+            } else {
+                btn.classList.remove('active');
+                btn.textContent = '🔇';
+                btn.setAttribute('aria-pressed', 'false');
+                btn.setAttribute('aria-label', 'Enable forest nature sounds with birds chirping');
+                if (backgroundMusic) {
+                    backgroundMusic.windOscillator.stop();
+                    backgroundMusic.birdOscillator1.stop();
+                    backgroundMusic.birdOscillator2.stop();
+                    backgroundMusic.rustlingOscillator.stop();
+                }
+                speakInstruction("Forest background music disabled.");
+                showVisualFeedback("🔇 Music OFF", "info");
+            }
+        }
+
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const btn = document.getElementById('voiceToggle');
+            
+            if (voiceEnabled) {
+                btn.classList.add('active');
+                btn.textContent = '🔊';
+                btn.setAttribute('aria-pressed', 'true');
+                btn.setAttribute('aria-label', 'Disable enhanced voice narration');
+                speakInstruction("Enhanced voice narration enabled. I will now provide detailed audio descriptions, instructions, and feedback to support your learning experience. This feature is specially designed for blind and visually impaired students.");
+                showVisualFeedback("🔊 Voice ON", "success");
+            } else {
+                btn.classList.remove('active');
+                btn.textContent = '🔇';
+                btn.setAttribute('aria-pressed', 'false');
+                btn.setAttribute('aria-label', 'Enable enhanced voice narration');
+                speechSynthesis.cancel();
+                showVisualFeedback("🔇 Voice OFF", "info");
+            }
+        }
+
+        // Enhanced text-to-speech function for accessibility
+        function speak(text, priority = false, options = {}) {
+            if (!voiceEnabled && !priority) return;
+            
+            if (speechSynthesis.speaking && priority) {
+                speechSynthesis.cancel();
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Enhanced voice settings for accessibility
+            utterance.rate = options.rate || 0.75; // Slower for better comprehension
+            utterance.pitch = options.pitch || 1.1; // Slightly higher pitch for clarity
+            utterance.volume = options.volume || 0.9; // Louder for hearing impaired
+            
+            // Advanced voice selection for accessibility
+            const voices = speechSynthesis.getVoices();
+            
+            // Priority order for best accessibility voices
+            const preferredVoices = [
+                // High-quality natural voices
+                voice => voice.name.includes('Natural') || voice.name.includes('Neural'),
+                voice => voice.name.includes('Premium') || voice.name.includes('Enhanced'),
+                // Clear, well-articulated voices
+                voice => voice.name.includes('Google') && voice.lang.startsWith('en'),
+                voice => voice.name.includes('Microsoft') && voice.lang.startsWith('en'),
+                voice => voice.name.includes('Apple') && voice.lang.startsWith('en'),
+                // Specific accessible voices
+                voice => voice.name.includes('Samantha') || voice.name.includes('Alex'),
+                voice => voice.name.includes('Daniel') || voice.name.includes('Karen'),
+                voice => voice.name.includes('Zira') || voice.name.includes('David'),
+                // Any English voice as fallback
+                voice => voice.lang.startsWith('en-US'),
+                voice => voice.lang.startsWith('en-GB'),
+                voice => voice.lang.startsWith('en')
+            ];
+            
+            let selectedVoice = null;
+            for (const voiceSelector of preferredVoices) {
+                selectedVoice = voices.find(voiceSelector);
+                if (selectedVoice) break;
+            }
+            
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+                console.log(`Using voice: ${selectedVoice.name} (${selectedVoice.lang})`);
+            }
+            
+            // Add pauses for better comprehension
+            const processedText = text
+                .replace(/\./g, '. ') // Longer pause after periods
+                .replace(/,/g, ', ') // Pause after commas
+                .replace(/:/g, ': ') // Pause after colons
+                .replace(/;/g, '; ') // Pause after semicolons
+                .replace(/!/g, '! ') // Pause after exclamations
+                .replace(/\?/g, '? ') // Pause after questions
+                .replace(/\s+/g, ' ') // Clean up extra spaces
+                .trim();
+            
+            utterance.text = processedText;
+            
+            // Enhanced error handling
+            utterance.onerror = function(event) {
+                console.error('Speech synthesis error:', event.error);
+                // Retry with simpler text if error occurs
+                if (event.error === 'synthesis-failed') {
+                    const simpleUtterance = new SpeechSynthesisUtterance(text.substring(0, 100));
+                    simpleUtterance.rate = 0.8;
+                    simpleUtterance.volume = 0.9;
+                    speechSynthesis.speak(simpleUtterance);
+                }
+            };
+            
+            // Accessibility events
+            utterance.onstart = function() {
+                // Visual indicator that speech is active
+                document.body.classList.add('speaking');
+            };
+            
+            utterance.onend = function() {
+                document.body.classList.remove('speaking');
+            };
+            
+            // Boundary events for word highlighting (future enhancement)
+            utterance.onboundary = function(event) {
+                if (event.name === 'word') {
+                    // Could highlight current word being spoken
+                    console.log('Speaking word:', event.utterance.text.substring(event.charIndex, event.charIndex + event.charLength));
+                }
+            };
+            
+            speechSynthesis.speak(utterance);
+            
+            return utterance;
+        }
+        
+        // Specialized speaking functions for different contexts
+        function speakInstruction(text) {
+            return speak(text, false, { rate: 0.7, pitch: 1.0, volume: 0.95 });
+        }
+        
+        function speakFeedback(text, isCorrect) {
+            const options = isCorrect 
+                ? { rate: 0.8, pitch: 1.2, volume: 0.9 } // Higher pitch for positive feedback
+                : { rate: 0.7, pitch: 0.9, volume: 0.9 }; // Lower pitch for corrections
+            return speak(text, true, options);
+        }
+        
+        function speakEmergency(text) {
+            return speak(text, true, { rate: 0.6, pitch: 1.0, volume: 1.0 }); // Slow and clear for emergencies
+        }
+
+        // Enhanced sound effects
+        function playSound(frequency, duration, type = 'sine', volume = 0.3) {
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            const filter = audioContext.createBiquadFilter();
+            
+            oscillator.connect(filter);
+            filter.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            filter.type = 'lowpass';
+            filter.frequency.value = frequency * 2;
+            
+            gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playCorrectSound() {
+            playSound(523.25, 0.3, 'sine', 0.4); // C5 note
+            setTimeout(() => playSound(659.25, 0.2, 'sine', 0.3), 150); // E5 note
+        }
+
+        function playIncorrectSound() {
+            playSound(207.65, 0.4, 'sawtooth', 0.3); // G#3 note
+        }
+
+        function playLevelCompleteSound() {
+            // Triumphant chord progression
+            const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
+            notes.forEach((freq, index) => {
+                setTimeout(() => playSound(freq, 0.6, 'sine', 0.4), index * 150);
+            });
+        }
+
+        // Game data with enhanced descriptions
+        const scenarios = {
+            earthquake: {
+                title: "🏠 Earthquake Safety Protocol",
+                description: "A 6.5 magnitude earthquake strikes! You're indoors when the shaking begins. Quick thinking and proper preparation can save your life.",
+                timeLimit: 60,
+                voiceIntro: "Earthquake scenario activated. You are indoors when a major earthquake strikes. Collect the correct safety items to protect yourself during and after the shaking.",
+                correctItems: [
+                    { emoji: "🪑", name: "Sturdy Table", reason: "Take cover under a sturdy table or desk to protect from falling objects" },
+                    { emoji: "👟", name: "Shoes", reason: "Protect your feet from broken glass and debris after the quake" },
+                    { emoji: "🔦", name: "Flashlight", reason: "Essential for navigating in darkness after power outages" },
+                    { emoji: "📱", name: "Phone", reason: "Contact emergency services and loved ones, check for alerts" },
+                    { emoji: "🎒", name: "Emergency Kit", reason: "Contains first aid supplies and survival essentials" },
+                    { emoji: "💧", name: "Water Bottle", reason: "Stay hydrated during emergency situations and potential water outages" },
+                    { emoji: "🔋", name: "Batteries", reason: "Power your flashlight, radio, and emergency devices" },
+                    { emoji: "📻", name: "Radio", reason: "Stay informed about emergency updates and aftershock warnings" }
+                ],
+                incorrectItems: [
+                    { emoji: "🚪", name: "Doorway", reason: "Doorways are NOT safe in modern buildings - this is an outdated myth" },
+                    { emoji: "🪟", name: "Window", reason: "Stay away from windows - glass can shatter and cause severe injury" },
+                    { emoji: "🕯️", name: "Candles", reason: "Fire hazard due to gas leaks - use flashlights instead" },
+                    { emoji: "🏃", name: "Running", reason: "Don't run during shaking - you could fall and get injured" },
+                    { emoji: "🛗", name: "Elevator", reason: "Never use elevators during earthquakes - you could get trapped" },
+                    { emoji: "📺", name: "TV", reason: "Heavy objects can fall and cause serious injury during shaking" }
+                ]
+            },
+            flood: {
+                title: "🌊 Flood Emergency Response",
+                description: "Flash flood warning issued! Water levels are rising rapidly in your area. Every minute counts for safe evacuation.",
+                timeLimit: 45,
+                voiceIntro: "Flood emergency scenario. Rising waters threaten your area. Gather essential items quickly and prepare for evacuation to higher ground.",
+                correctItems: [
+                    { emoji: "🆘", name: "Emergency Kit", reason: "Contains first aid and survival essentials for extended emergencies" },
+                    { emoji: "💧", name: "Clean Water", reason: "Floodwater is contaminated - bring clean drinking water" },
+                    { emoji: "🥫", name: "Non-perishable Food", reason: "Food that won't spoil without refrigeration during power outages" },
+                    { emoji: "📱", name: "Waterproof Phone Case", reason: "Keep communication devices dry and functional" },
+                    { emoji: "🔦", name: "Waterproof Flashlight", reason: "Navigate safely in dark, flooded areas" },
+                    { emoji: "🦺", name: "Life Jacket", reason: "Essential flotation device for unexpected deep water" },
+                    { emoji: "🧥", name: "Rain Gear", reason: "Stay dry and maintain body temperature" },
+                    { emoji: "💊", name: "Medications", reason: "Essential prescriptions and first aid supplies" }
+                ],
+                incorrectItems: [
+                    { emoji: "🚗", name: "Car", reason: "Don't drive through flood water - turn around, don't drown!" },
+                    { emoji: "⚡", name: "Electrical Items", reason: "Electricity and water are deadly - avoid electrical hazards" },
+                    { emoji: "🏊", name: "Swimming", reason: "Floodwater contains debris and contaminants - don't swim" },
+                    { emoji: "🚶", name: "Walking in Water", reason: "Just 6 inches of moving water can knock you down" },
+                    { emoji: "🏠", name: "Basement", reason: "Basements flood first - evacuate to higher ground immediately" },
+                    { emoji: "📞", name: "Landline Phone", reason: "Phone lines may be down - use mobile devices instead" }
+                ]
+            },
+            drought: {
+                title: "🏜️ Severe Drought Survival",
+                description: "Extreme drought conditions declared! Water reserves are critically low. Conservation and preparation are essential for survival.",
+                timeLimit: 50,
+                voiceIntro: "Severe drought scenario activated. Water reserves are critically low. Focus on water conservation and drought survival strategies.",
+                correctItems: [
+                    { emoji: "💧", name: "Water Storage", reason: "Store water in clean containers for emergencies" },
+                    { emoji: "🚰", name: "Water Filter", reason: "Purify questionable water sources safely" },
+                    { emoji: "🌵", name: "Drought-Resistant Plants", reason: "Grow food that needs minimal water" },
+                    { emoji: "🪣", name: "Rainwater Collection", reason: "Capture and store any available precipitation" },
+                    { emoji: "🚿", name: "Low-Flow Fixtures", reason: "Reduce water consumption in daily activities" },
+                    { emoji: "🥫", name: "Canned Foods", reason: "Foods that don't require water for preparation" },
+                    { emoji: "💊", name: "Electrolyte Tablets", reason: "Maintain hydration with minimal water" },
+                    { emoji: "🌡️", name: "Thermometer", reason: "Monitor for heat-related health issues" }
+                ],
+                incorrectItems: [
+                    { emoji: "🚿", name: "Long Showers", reason: "Wastes precious water during drought conditions" },
+                    { emoji: "🌱", name: "Water-Heavy Crops", reason: "Avoid plants that require excessive irrigation" },
+                    { emoji: "🏊", name: "Pool Filling", reason: "Recreational water use should be eliminated" },
+                    { emoji: "🚗", name: "Car Washing", reason: "Non-essential water use during water shortage" },
+                    { emoji: "🌿", name: "Lawn Watering", reason: "Landscaping is not a priority during drought" },
+                    { emoji: "🍺", name: "Alcohol", reason: "Dehydrates the body when water is scarce" }
+                ]
+            },
+            cyclone: {
+                title: "🌀 Hurricane Preparedness",
+                description: "Category 4 hurricane approaching! Winds reaching 150 mph expected. Secure your home and prepare for potential evacuation.",
+                timeLimit: 40,
+                voiceIntro: "Hurricane preparedness scenario. A major hurricane is approaching with dangerous winds. Secure your home and prepare for evacuation.",
+                correctItems: [
+                    { emoji: "🪟", name: "Board Up Windows", reason: "Protect glass from flying debris and hurricane-force winds" },
+                    { emoji: "🎒", name: "Emergency Kit", reason: "72-hour supply of food, water, and essential medications" },
+                    { emoji: "📻", name: "Weather Radio", reason: "Stay informed about storm updates and evacuation orders" },
+                    { emoji: "🔦", name: "Flashlights", reason: "Power outages are common and prolonged during hurricanes" },
+                    { emoji: "⛽", name: "Fuel Storage", reason: "Fill gas tanks and store extra fuel safely for generators" },
+                    { emoji: "💰", name: "Cash", reason: "ATMs may not work after the storm passes" },
+                    { emoji: "📄", name: "Important Documents", reason: "Keep waterproof copies of vital papers and insurance" },
+                    { emoji: "🧊", name: "Ice", reason: "Keep food cold when power goes out for extended periods" }
+                ],
+                incorrectItems: [
+                    { emoji: "🕯️", name: "Candles", reason: "Fire hazard during storms - use flashlights instead" },
+                    { emoji: "🌳", name: "Stay Near Trees", reason: "Trees can fall and cause serious injury or death" },
+                    { emoji: "🏖️", name: "Go to Beach", reason: "Storm surge and high waves are deadly" },
+                    { emoji: "🚗", name: "Drive in Storm", reason: "Flooded roads and debris make driving extremely dangerous" },
+                    { emoji: "📱", name: "Rely on Cell Phone", reason: "Cell towers may be damaged during storms" },
+                    { emoji: "🪟", name: "Open Windows", reason: "Creates dangerous pressure changes in your home" }
+                ]
+            },
+            heatwave: {
+                title: "🥵 Extreme Heat Emergency",
+                description: "Heat index reaches 115°F! Dangerous heat conditions threaten public health. Heat stroke and dehydration risks are critical.",
+                timeLimit: 45,
+                voiceIntro: "Extreme heat wave scenario. Temperatures are dangerously high. Focus on cooling strategies and heat illness prevention.",
+                correctItems: [
+                    { emoji: "💧", name: "Extra Water", reason: "Drink more fluids to prevent dehydration and heat exhaustion" },
+                    { emoji: "❄️", name: "Cooling Centers", reason: "Public places with air conditioning provide life-saving relief" },
+                    { emoji: "👕", name: "Light Clothing", reason: "Wear loose, light-colored, breathable fabrics" },
+                    { emoji: "🧊", name: "Ice Packs", reason: "Apply to neck and wrists to cool body temperature quickly" },
+                    { emoji: "🏠", name: "Stay Indoors", reason: "Avoid outdoor activities during peak heat hours 10am-6pm" },
+                    { emoji: "🌂", name: "Shade/Umbrella", reason: "Block direct sunlight when outdoors is necessary" },
+                    { emoji: "🧴", name: "Sunscreen", reason: "Prevent sunburn which impairs body's cooling ability" },
+                    { emoji: "⚡", name: "Backup Power", reason: "Keep fans and AC running during power outages" }
+                ],
+                incorrectItems: [
+                    { emoji: "☕", name: "Hot Drinks", reason: "Avoid caffeine and hot beverages that increase body heat" },
+                    { emoji: "🏃", name: "Outdoor Exercise", reason: "Physical activity in extreme heat can cause heat stroke" },
+                    { emoji: "🍺", name: "Alcohol", reason: "Dehydrates body and impairs temperature regulation" },
+                    { emoji: "🚗", name: "Hot Car", reason: "Cars become deadly ovens in extreme heat" },
+                    { emoji: "👔", name: "Heavy Clothing", reason: "Dark, heavy clothes trap heat and prevent cooling" },
+                    { emoji: "🚪", name: "Leaving Pets Outside", reason: "Animals can suffer heat stroke and die quickly" }
+                ]
+            },
+            tsunami: {
+                title: "🌊 Tsunami Evacuation Alert",
+                description: "Tsunami warning! Waves up to 30 feet high approaching coastline. Immediate evacuation to high ground required!",
+                timeLimit: 25,
+                voiceIntro: "Tsunami warning issued! Massive waves are approaching the coastline. Evacuate to high ground immediately. Every second counts!",
+                correctItems: [
+                    { emoji: "⛰️", name: "High Ground", reason: "Get at least 100 feet above sea level or 2 miles inland immediately" },
+                    { emoji: "🏃", name: "Evacuate Immediately", reason: "Don't wait - tsunamis move faster than you can run" },
+                    { emoji: "🚗", name: "Drive Inland", reason: "Use vehicle to reach safety faster if roads are clear" },
+                    { emoji: "📻", name: "Emergency Radio", reason: "Listen for official evacuation orders and wave updates" },
+                    { emoji: "🎒", name: "Grab-and-Go Bag", reason: "Pre-packed essentials for quick evacuation" },
+                    { emoji: "👥", name: "Help Others", reason: "Assist elderly, disabled, and children evacuate quickly" },
+                    { emoji: "🏢", name: "Tall Building", reason: "If no high ground available, go to upper floors of strong buildings" },
+                    { emoji: "📱", name: "Emergency Contacts", reason: "Alert family and friends of your evacuation status" }
+                ],
+                incorrectItems: [
+                    { emoji: "🏖️", name: "Go to Beach", reason: "Never go to the shore to watch - tsunamis are deadly" },
+                    { emoji: "🏠", name: "Stay Home", reason: "Coastal homes offer no protection from tsunami waves" },
+                    { emoji: "📸", name: "Take Photos", reason: "Don't waste precious time documenting - focus on evacuation" },
+                    { emoji: "🚤", name: "Boat", reason: "Small boats are destroyed by tsunami waves" },
+                    { emoji: "🌊", name: "Swimming", reason: "You cannot swim against tsunami currents" },
+                    { emoji: "⏰", name: "Wait and See", reason: "Tsunamis arrive quickly - evacuate at first warning" }
+                ]
+            },
+            landslide: {
+                title: "⛰️ Landslide Warning System",
+                description: "Slope instability detected after heavy rains! Ground movement threatens the area. Recognize warning signs and evacuate safely.",
+                timeLimit: 35,
+                voiceIntro: "Landslide warning scenario. Heavy rains have destabilized slopes in your area. Watch for warning signs and prepare to evacuate.",
+                correctItems: [
+                    { emoji: "👂", name: "Listen for Rumbling", reason: "Unusual sounds may indicate moving debris and rocks" },
+                    { emoji: "👀", name: "Watch for Cracks", reason: "New cracks in ground or structures signal dangerous instability" },
+                    { emoji: "🏃", name: "Evacuate Sideways", reason: "Move perpendicular to the slide path, not downhill" },
+                    { emoji: "📞", name: "Report Changes", reason: "Alert authorities to ground movement or tilting structures" },
+                    { emoji: "🏠", name: "Avoid Slide Areas", reason: "Stay away from known landslide-prone slopes and valleys" },
+                    { emoji: "🌧️", name: "Monitor Weather", reason: "Heavy rain increases landslide risk significantly" },
+                    { emoji: "🚧", name: "Drainage Systems", reason: "Proper drainage reduces dangerous water buildup in slopes" },
+                    { emoji: "🌳", name: "Vegetation", reason: "Plant roots help stabilize soil on slopes naturally" }
+                ],
+                incorrectItems: [
+                    { emoji: "🏠", name: "Build on Slopes", reason: "Construction on unstable slopes increases landslide risk" },
+                    { emoji: "💧", name: "Overwatering", reason: "Excess water saturates soil and triggers dangerous slides" },
+                    { emoji: "🚗", name: "Drive Through Debris", reason: "Debris flows can trap and crush vehicles" },
+                    { emoji: "⬇️", name: "Run Downhill", reason: "Running downhill puts you directly in the path of debris" },
+                    { emoji: "🏠", name: "Stay in Path", reason: "Don't shelter in buildings in the slide zone" },
+                    { emoji: "🔥", name: "Remove Vegetation", reason: "Plants help hold soil together on slopes" }
+                ]
+            },
+            wildfire: {
+                title: "🔥 Wildfire Evacuation Emergency",
+                description: "Wildfire spreading rapidly! Winds pushing flames toward residential areas. Evacuation order issued - pack essentials now!",
+                timeLimit: 30,
+                voiceIntro: "Wildfire evacuation scenario. Flames are approaching residential areas rapidly. Pack your evacuation bag with absolute essentials only.",
+                correctItems: [
+                    { emoji: "🆔", name: "Important Documents", reason: "ID, insurance papers, and vital records for recovery" },
+                    { emoji: "💊", name: "Medications", reason: "Essential prescriptions and medical supplies" },
+                    { emoji: "👕", name: "Clothing", reason: "Pack weather-appropriate clothing for several days" },
+                    { emoji: "💧", name: "Water", reason: "Stay hydrated during evacuation and potential shelter stays" },
+                    { emoji: "🥫", name: "Food", reason: "Non-perishable snacks and meals for emergency" },
+                    { emoji: "📱", name: "Phone Charger", reason: "Keep communication devices powered for updates" },
+                    { emoji: "💰", name: "Cash", reason: "ATMs may not work during widespread emergencies" },
+                    { emoji: "🧸", name: "Comfort Items", reason: "Especially important for children and emotional support" }
+                ],
+                incorrectItems: [
+                    { emoji: "📺", name: "TV", reason: "Heavy, non-essential items slow down critical evacuation" },
+                    { emoji: "💎", name: "Jewelry", reason: "Focus on survival needs, not valuable possessions" },
+                    { emoji: "📚", name: "Books", reason: "Too heavy and not essential for immediate survival" },
+                    { emoji: "🎮", name: "Gaming Console", reason: "Entertainment items are not evacuation priorities" },
+                    { emoji: "🪴", name: "Plants", reason: "Focus on human and pet safety first" },
+                    { emoji: "🧺", name: "Laundry", reason: "Don't waste precious time on non-essentials during evacuation" }
+                ]
+            },
+            fire: {
+                title: "🚨 Building Fire Emergency",
+                description: "Fire alarm activated! Smoke detected on multiple floors. Building evacuation in progress - every second counts for safe escape.",
+                timeLimit: 40,
+                voiceIntro: "Building fire emergency. The fire alarm is ringing and smoke is spreading. Focus on safe evacuation procedures and helping others escape.",
+                correctItems: [
+                    { emoji: "🚪", name: "Exit Route", reason: "Know your nearest exit and alternate escape routes" },
+                    { emoji: "🤲", name: "Stay Low", reason: "Crawl under smoke to breathe cleaner air near the floor" },
+                    { emoji: "🚨", name: "Fire Alarm", reason: "Alert others by pulling fire alarms on your way out" },
+                    { emoji: "🧯", name: "Fire Extinguisher", reason: "Only use if fire is small and you're properly trained" },
+                    { emoji: "📞", name: "Call 911", reason: "Alert emergency services immediately with location details" },
+                    { emoji: "🏃", name: "Evacuate Quickly", reason: "Leave immediately, don't waste time gathering belongings" },
+                    { emoji: "👥", name: "Help Others", reason: "Assist people with disabilities or mobility issues" },
+                    { emoji: "🚫", name: "Close Doors", reason: "Close doors behind you to slow fire and smoke spread" }
+                ],
+                incorrectItems: [
+                    { emoji: "🛗", name: "Elevator", reason: "Never use elevators during fires - they can trap you" },
+                    { emoji: "🪟", name: "Jump from Window", reason: "Only jump as absolute last resort from low floors" },
+                    { emoji: "💧", name: "Water on Grease Fire", reason: "Water spreads grease fires - use proper extinguisher type" },
+                    { emoji: "🏠", name: "Go Back Inside", reason: "Never re-enter a burning building for belongings" },
+                    { emoji: "🫁", name: "Stand Up in Smoke", reason: "Smoke rises - stay low where air is cleaner" },
+                    { emoji: "🚗", name: "Hide in Room", reason: "Don't hide - evacuate immediately when safe route exists" }
+                ]
+            },
+            industrial: {
+                title: "🏭 Chemical Spill Response",
+                description: "Hazardous chemical leak at nearby facility! Toxic vapors spreading. Immediate protective action and evacuation required.",
+                timeLimit: 35,
+                voiceIntro: "Industrial accident scenario. A chemical spill has occurred with toxic vapors spreading. Protect yourself and evacuate the contaminated area safely.",
+                correctItems: [
+                    { emoji: "😷", name: "Respirator Mask", reason: "Protect lungs from toxic fumes and dangerous particles" },
+                    { emoji: "🥽", name: "Safety Goggles", reason: "Shield eyes from chemical splashes and vapors" },
+                    { emoji: "🧤", name: "Chemical Gloves", reason: "Prevent skin contact with hazardous substances" },
+                    { emoji: "🚿", name: "Emergency Shower", reason: "Rinse off chemical exposure immediately and thoroughly" },
+                    { emoji: "📞", name: "Emergency Hotline", reason: "Report spills to authorities and get professional guidance" },
+                    { emoji: "🌬️", name: "Upwind Position", reason: "Move upwind to avoid breathing toxic fumes" },
+                    { emoji: "🚨", name: "Evacuation Alarm", reason: "Alert others in the area of the chemical danger" },
+                    { emoji: "📋", name: "Safety Data Sheet", reason: "Know chemical properties and first aid measures" }
+                ],
+                incorrectItems: [
+                    { emoji: "🚬", name: "Smoking", reason: "Chemicals may be flammable - no ignition sources allowed" },
+                    { emoji: "📱", name: "Taking Photos", reason: "Evacuate first - don't delay for social media documentation" },
+                    { emoji: "🏃", name: "Running Through Spill", reason: "Avoid contact - find alternate safe evacuation route" },
+                    { emoji: "🌊", name: "Hosing Down Spill", reason: "Water may spread chemicals or create toxic reactions" },
+                    { emoji: "👃", name: "Smelling Chemicals", reason: "Don't inhale to identify - assume all chemicals are dangerous" },
+                    { emoji: "🧽", name: "Cleaning Up Yourself", reason: "Leave cleanup to trained hazmat professionals only" }
+                ]
+            },
+            terrorist: {
+                title: "🛡️ Active Threat Response",
+                description: "Security threat reported in the area. Law enforcement responding. Follow Run-Hide-Fight protocols for personal safety.",
+                timeLimit: 45,
+                voiceIntro: "Security threat scenario. Suspicious activity has been reported. Follow run, hide, fight protocols to stay safe during this emergency.",
+                correctItems: [
+                    { emoji: "🏃", name: "Run", reason: "If safe route available, evacuate immediately and quickly" },
+                    { emoji: "🫥", name: "Hide", reason: "If escape impossible, find secure hiding place away from threat" },
+                    { emoji: "🥊", name: "Fight", reason: "As last resort, work together to stop threat and survive" },
+                    { emoji: "📞", name: "Call 911", reason: "Alert authorities with precise location and threat details" },
+                    { emoji: "🔇", name: "Stay Quiet", reason: "Don't make noise that reveals your hiding location" },
+                    { emoji: "🚪", name: "Lock Doors", reason: "Secure entrances to your hiding location immediately" },
+                    { emoji: "👥", name: "Help Others", reason: "Assist people with disabilities evacuate safely" },
+                    { emoji: "🧠", name: "Stay Calm", reason: "Clear thinking helps you make better survival decisions" }
+                ],
+                incorrectItems: [
+                    { emoji: "📱", name: "Social Media", reason: "Don't post locations - it helps attackers track people" },
+                    { emoji: "🔦", name: "Flashlight", reason: "Light sources can reveal your hiding position to threats" },
+                    { emoji: "📢", name: "Shouting", reason: "Loud noises attract dangerous attention and create panic" },
+                    { emoji: "🚗", name: "Driving Toward Danger", reason: "Don't drive into affected areas to help others" },
+                    { emoji: "👀", name: "Investigating", reason: "Don't try to see what's happening - focus on safety" },
+                    { emoji: "🎒", name: "Gathering Belongings", reason: "Leave immediately - don't waste time on possessions" }
+                ]
+            },
+            pollution: {
+                title: "😷 Toxic Air Quality Emergency",
+                description: "Air Quality Index reaches hazardous levels! Toxic smog blankets the city. Immediate health protection measures required.",
+                timeLimit: 50,
+                voiceIntro: "Air pollution emergency. Toxic smog has reached hazardous levels. Protect your health from dangerous air quality conditions.",
+                correctItems: [
+                    { emoji: "😷", name: "N95 Mask", reason: "Filter out harmful particles and dangerous pollutants" },
+                    { emoji: "🏠", name: "Stay Indoors", reason: "Indoor air is typically much cleaner than outside air" },
+                    { emoji: "🪟", name: "Close Windows", reason: "Prevent polluted air from entering your safe space" },
+                    { emoji: "💨", name: "Air Purifier", reason: "Remove particles and improve indoor air quality significantly" },
+                    { emoji: "💊", name: "Inhaler", reason: "Have rescue medications ready for breathing problems" },
+                    { emoji: "📱", name: "Air Quality App", reason: "Monitor pollution levels and health advisories continuously" },
+                    { emoji: "🚗", name: "Avoid Driving", reason: "Reduce emissions and limit your outdoor exposure" },
+                    { emoji: "💧", name: "Stay Hydrated", reason: "Help your body process and eliminate toxins effectively" }
+                ],
+                incorrectItems: [
+                    { emoji: "🏃", name: "Outdoor Exercise", reason: "Physical activity dramatically increases pollution intake" },
+                    { emoji: "🚬", name: "Smoking", reason: "Adds more toxins when air is already dangerously polluted" },
+                    { emoji: "🌬️", name: "Opening Windows", reason: "Lets polluted air inside your protected safe space" },
+                    { emoji: "🚲", name: "Cycling Outside", reason: "Heavy breathing outdoors increases toxic exposure" },
+                    { emoji: "🧹", name: "Outdoor Cleaning", reason: "Stirring up dust adds to dangerous particle exposure" },
+                    { emoji: "👶", name: "Taking Kids Out", reason: "Children are more vulnerable to air pollution damage" }
+                ]
+            },
+            collapse: {
+                title: "🏢 Structural Collapse Emergency",
+                description: "Building structural failure detected! Cracks appearing in walls and foundation. Immediate evacuation and rescue response required.",
+                timeLimit: 30,
+                voiceIntro: "Building collapse scenario. Structural failure is imminent with visible damage. Focus on immediate evacuation and helping trapped victims safely.",
+                correctItems: [
+                    { emoji: "🏃", name: "Evacuate Immediately", reason: "Leave the building as soon as you notice any structural damage" },
+                    { emoji: "🚨", name: "Alert Others", reason: "Warn everyone in the building about the immediate danger" },
+                    { emoji: "📞", name: "Call 911", reason: "Professional rescue teams have specialized equipment and training" },
+                    { emoji: "🔦", name: "Flashlight", reason: "Navigate safely through debris and dark collapsed areas" },
+                    { emoji: "👂", name: "Listen for Survivors", reason: "Tap on pipes or walls to locate trapped people" },
+                    { emoji: "🧤", name: "Protective Gear", reason: "Gloves and sturdy shoes protect from sharp debris" },
+                    { emoji: "📢", name: "Whistle", reason: "Signal for help if you become trapped under debris" },
+                    { emoji: "🩹", name: "First Aid Kit", reason: "Treat injuries while waiting for professional medical help" }
+                ],
+                incorrectItems: [
+                    { emoji: "🛗", name: "Use Elevator", reason: "Elevators may fail completely during structural collapse" },
+                    { emoji: "🔥", name: "Light Matches", reason: "Gas leaks are common after building damage" },
+                    { emoji: "🏃", name: "Rush Rescue", reason: "Untrained rescue attempts can cause more dangerous collapse" },
+                    { emoji: "📱", name: "Use Phone Inside", reason: "Electrical systems may be damaged and create hazards" },
+                    { emoji: "🚗", name: "Move Heavy Debris", reason: "Removing support debris can cause further collapse" },
+                    { emoji: "🏠", name: "Re-enter Building", reason: "Never go back into a structurally damaged building" }
+                ]
+            },
+            urbanflood: {
+                title: "🏙️ Urban Flash Flood Response",
+                description: "City drainage systems overwhelmed! Streets flooding rapidly from storm surge. Navigate urban flood hazards safely.",
+                timeLimit: 40,
+                voiceIntro: "Urban flooding scenario. City drainage systems are overwhelmed and streets are flooding rapidly. Navigate these urban flood hazards safely.",
+                correctItems: [
+                    { emoji: "⬆️", name: "Higher Ground", reason: "Move to upper floors or elevated areas immediately" },
+                    { emoji: "🚗", name: "Avoid Driving", reason: "Turn around, don't drown - find alternate safe routes" },
+                    { emoji: "📱", name: "Emergency Apps", reason: "Use flood monitoring and emergency alert applications" },
+                    { emoji: "🦺", name: "Life Jacket", reason: "Flotation device for unexpected deep water situations" },
+                    { emoji: "🔦", name: "Waterproof Light", reason: "Navigate safely in flooded, dark urban conditions" },
+                    { emoji: "📻", name: "Battery Radio", reason: "Stay informed when power and internet services fail" },
+                    { emoji: "💧", name: "Clean Water", reason: "Floodwater contaminates municipal water supplies completely" },
+                    { emoji: "🧼", name: "Sanitizer", reason: "Prevent infection from contaminated urban floodwater" }
+                ],
+                incorrectItems: [
+                    { emoji: "🚇", name: "Use Subway", reason: "Underground transit systems flood quickly and dangerously" },
+                    { emoji: "🚶", name: "Walk Through Water", reason: "Just 6 inches of moving water can knock you down" },
+                    { emoji: "⚡", name: "Touch Electrical", reason: "Electricity and water create deadly combination in cities" },
+                    { emoji: "🏊", name: "Swimming", reason: "Urban floodwater contains sewage and dangerous chemicals" },
+                    { emoji: "🚗", name: "Drive Through Puddles", reason: "Can't judge depth - cars float in just 2 feet of water" },
+                    { emoji: "🏠", name: "Stay in Basement", reason: "Basements flood first and become deadly traps" }
+                ]
+            },
+            stampede: {
+                title: "👥 Crowd Surge Survival",
+                description: "Dangerous crowd surge developing! Panic spreading through dense crowd. Use crowd safety techniques to survive safely.",
+                timeLimit: 35,
+                voiceIntro: "Crowd surge scenario. A dangerous stampede is developing with panic spreading. Use proper crowd safety techniques to survive this emergency.",
+                correctItems: [
+                    { emoji: "🧘", name: "Stay Calm", reason: "Panic makes dangerous crowd situations much worse" },
+                    { emoji: "💪", name: "Protect Chest", reason: "Keep arms up to protect breathing space and ribs" },
+                    { emoji: "👀", name: "Watch for Exits", reason: "Identify multiple escape routes early before panic starts" },
+                    { emoji: "🌊", name: "Move with Flow", reason: "Don't fight the crowd - move diagonally toward edges" },
+                    { emoji: "👥", name: "Help Others", reason: "Assist fallen people to prevent dangerous trampling" },
+                    { emoji: "📢", name: "Stay Quiet", reason: "Don't add to noise and dangerous confusion" },
+                    { emoji: "👟", name: "Sturdy Shoes", reason: "Good footwear prevents falls in dense crowds" },
+                    { emoji: "🤝", name: "Link Arms", reason: "Stay connected to your group for mutual safety" }
+                ],
+                incorrectItems: [
+                    { emoji: "📱", name: "Use Phone", reason: "Distraction prevents awareness of crowd dangers around you" },
+                    { emoji: "🏃", name: "Run Against Crowd", reason: "Fighting crowd flow dramatically increases fall risk" },
+                    { emoji: "📢", name: "Shout", reason: "Loud noises increase panic and dangerous confusion" },
+                    { emoji: "🛍️", name: "Carry Bags", reason: "Belongings make it harder to protect yourself properly" },
+                    { emoji: "👶", name: "Carry Children", reason: "Put children on shoulders, don't carry in arms" },
+                    { emoji: "🚪", name: "Push Toward Exit", reason: "Pushing creates dangerous bottlenecks and crushes" }
+                ]
+            },
+            climate: {
+                title: "🌡️ Climate Change Adaptation",
+                description: "Extreme weather patterns intensifying! Multiple climate hazards threaten communities. Prepare for cascading climate impacts.",
+                timeLimit: 55,
+                voiceIntro: "Climate change adaptation scenario. Extreme weather patterns are intensifying with multiple hazards. Prepare for cascading climate impacts on communities.",
+                correctItems: [
+                    { emoji: "🌡️", name: "Thermometer", reason: "Monitor temperature for heat and cold emergencies" },
+                    { emoji: "💧", name: "Water Storage", reason: "Store extra water for droughts and extended emergencies" },
+                    { emoji: "🔋", name: "Backup Power", reason: "Prepare for frequent power outages from severe weather" },
+                    { emoji: "🥫", name: "Emergency Food", reason: "Non-perishable supplies for extended climate emergencies" },
+                    { emoji: "🏠", name: "Home Weatherization", reason: "Insulate and seal to handle extreme temperature changes" },
+                    { emoji: "📱", name: "Weather Alerts", reason: "Stay informed about rapidly changing climate conditions" },
+                    { emoji: "🎒", name: "Go-Bag", reason: "Ready-to-grab supplies for quick climate evacuation" },
+                    { emoji: "🌱", name: "Sustainable Practices", reason: "Reduce your carbon footprint to help long-term climate" }
+                ],
+                incorrectItems: [
+                    { emoji: "❄️", name: "Ignoring Warnings", reason: "Climate change makes weather more unpredictable and dangerous" },
+                    { emoji: "🚗", name: "Gas-Guzzling Vehicle", reason: "High emissions worsen climate change acceleration" },
+                    { emoji: "💡", name: "Energy Waste", reason: "Excessive energy use contributes to the climate problem" },
+                    { emoji: "🗑️", name: "Single-Use Items", reason: "Waste increases environmental impact and climate damage" },
+                    { emoji: "🏖️", name: "Ignoring Sea Level Rise", reason: "Coastal areas face increasing flood risks from climate change" },
+                    { emoji: "🌾", name: "Water Waste", reason: "Droughts will become more common and severe with climate change" }
+                ]
+            }
+        };
+
+        // Screen management with voice announcements
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            
+            // Voice announcements for screen changes
+            const announcements = {
+                'homeScreen': 'Welcome to PrepPal main menu. Choose a disaster scenario to practice your emergency preparedness skills.',
+                'gameScreen': 'Game started. Collect the correct survival items quickly before time runs out.',
+                'resultsScreen': 'Game complete. Review your performance and learn from the feedback provided.'
+            };
+            
+            if (announcements[screenId]) {
+                speak(announcements[screenId]);
+            }
+        }
+
+        function showHome() {
+            showScreen('homeScreen');
+            resetGame();
+            speak("Returning to main menu. Choose another disaster scenario to continue learning.");
+        }
+
+        // Enhanced game logic with voice feedback
+        function startLevel(levelName) {
+            initAudio();
+            currentLevel = scenarios[levelName];
+            resetGame();
+            setupGame();
+            showScreen('gameScreen');
+            
+            // Voice introduction for the level
+            if (currentLevel.voiceIntro) {
+                speak(currentLevel.voiceIntro, true);
+            }
+            
+            startTimer();
+        }
+
+        function resetGame() {
+            if (gameTimer) {
+                clearInterval(gameTimer);
+                gameTimer = null;
+            }
+            timeLeft = 60;
+            score = 0;
+            totalItems = 0;
+            collectedItems = [];
+            correctItems = [];
+            incorrectItems = [];
+        }
+
+        function setupGame() {
+            // Set scenario info
+            document.getElementById('scenarioTitle').textContent = currentLevel.title;
+            document.getElementById('scenarioDescription').textContent = currentLevel.description;
+            
+            // Set time limit
+            timeLeft = currentLevel.timeLimit;
+            document.getElementById('timer').textContent = `⏰ ${timeLeft}s`;
+            
+            // Reset score display
+            document.getElementById('score').textContent = '🏆 0';
+            
+            // Create items grid
+            const itemsGrid = document.getElementById('itemsGrid');
+            itemsGrid.innerHTML = '';
+            
+            // Combine and shuffle items
+            const allItems = [...currentLevel.correctItems, ...currentLevel.incorrectItems];
+            totalItems = currentLevel.correctItems.length;
+            
+            // Shuffle array using Fisher-Yates algorithm
+            for (let i = allItems.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allItems[i], allItems[j]] = [allItems[j], allItems[i]];
+            }
+            
+            // Create item elements with enhanced styling
+            allItems.forEach((item, index) => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'item';
+                itemElement.setAttribute('data-item', JSON.stringify(item));
+                itemElement.setAttribute('tabindex', '0');
+                itemElement.setAttribute('role', 'button');
+                itemElement.setAttribute('aria-label', `Collect ${item.name}: ${item.reason}`);
+                
+                itemElement.innerHTML = `
+                    <span class="item-emoji">${item.emoji}</span>
+                    <div class="item-name">${item.name}</div>
+                `;
+                
+                itemElement.addEventListener('click', () => collectItem(itemElement, item));
+                itemElement.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        collectItem(itemElement, item);
+                    }
+                });
+                
+                // Add hover effect with voice preview
+                itemElement.addEventListener('mouseenter', () => {
+                    if (voiceEnabled && !itemElement.classList.contains('collected')) {
+                        speak(item.name);
+                    }
+                });
+                
+                itemsGrid.appendChild(itemElement);
+            });
+            
+            updateProgress();
+        }
+
+        function collectItem(element, item) {
+            if (element.classList.contains('collected')) return;
+            
+            element.classList.add('collected');
+            collectedItems.push(item);
+            
+            // Check if item is correct
+            const isCorrect = currentLevel.correctItems.some(correctItem => 
+                correctItem.name === item.name
+            );
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                correctItems.push(item);
+                score += 10;
+                playCorrectSound();
+                
+                // Enhanced feedback for accessibility
+                const feedbackText = `Excellent choice! You selected ${item.name}. This is correct because: ${item.reason}`;
+                speakFeedback(feedbackText, true);
+                showVisualFeedback(`✓ Correct: ${item.name}`, 'success');
+                
+                // Update aria-label for screen readers
+                element.setAttribute('aria-label', `Correctly collected: ${item.name}`);
+            } else {
+                element.classList.add('incorrect');
+                incorrectItems.push(item);
+                score = Math.max(0, score - 5);
+                playIncorrectSound();
+                
+                // Enhanced feedback for accessibility
+                const feedbackText = `That's not the best choice. You selected ${item.name}. Here's why this isn't ideal: ${item.reason}`;
+                speakFeedback(feedbackText, false);
+                showVisualFeedback(`✗ Incorrect: ${item.name}`, 'error');
+                
+                // Update aria-label for screen readers
+                element.setAttribute('aria-label', `Incorrectly collected: ${item.name}`);
+            }
+            
+            // Update displays
+            document.getElementById('score').textContent = `🏆 ${score}`;
+            updateProgress();
+            
+            // Announce progress for screen readers
+            const progressPercent = Math.round((correctItems.length / totalItems) * 100);
+            announceToScreenReader(`Progress: ${progressPercent}% complete. ${correctItems.length} of ${totalItems} correct items collected.`);
+            
+            // Check if level complete
+            if (correctItems.length === totalItems) {
+                endGame(true);
+            }
+        }
+        
+        // Visual feedback function for accessibility
+        function showVisualFeedback(message, type) {
+            const feedback = document.getElementById('audioFeedback');
+            feedback.textContent = message;
+            feedback.className = `audio-feedback show ${type}`;
+            
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 2000);
+        }
+        
+        // Screen reader announcements
+        function announceToScreenReader(message) {
+            const announcement = document.createElement('div');
+            announcement.setAttribute('aria-live', 'polite');
+            announcement.setAttribute('aria-atomic', 'true');
+            announcement.className = 'sr-only';
+            announcement.textContent = message;
+            document.body.appendChild(announcement);
+            
+            setTimeout(() => {
+                document.body.removeChild(announcement);
+            }, 1000);
+        }
+
+        function updateProgress() {
+            const progress = (correctItems.length / totalItems) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+        }
+
+        function startTimer() {
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = `⏰ ${timeLeft}s`;
+                
+                // Voice warnings for time
+                if (timeLeft === 30) {
+                    speak("30 seconds remaining!");
+                } else if (timeLeft === 10) {
+                    speak("10 seconds left!");
+                } else if (timeLeft <= 5 && timeLeft > 0) {
+                    speak(timeLeft.toString());
+                }
+                
+                if (timeLeft <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function endGame(completed) {
+            if (gameTimer) {
+                clearInterval(gameTimer);
+                gameTimer = null;
+            }
+            
+            // Calculate final score
+            const timeBonus = completed ? timeLeft * 2 : 0;
+            const finalScore = score + timeBonus;
+            
+            // Show results
+            showResults(completed, finalScore);
+            
+            if (completed) {
+                playLevelCompleteSound();
+                speak("Congratulations! Level completed successfully. Review your performance and learn from the feedback.");
+            } else {
+                speak("Time's up! Don't worry, review the feedback to improve your emergency preparedness knowledge.");
+            }
+        }
+
+        function showResults(completed, finalScore) {
+            const resultsEmoji = document.getElementById('resultsEmoji');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const resultsScore = document.getElementById('resultsScore');
+            const feedbackList = document.getElementById('feedbackList');
+            
+            // Set results based on performance
+            if (completed && incorrectItems.length === 0) {
+                resultsEmoji.textContent = '🏆';
+                resultsTitle.textContent = 'Perfect Score!';
+            } else if (completed) {
+                resultsEmoji.textContent = '🎉';
+                resultsTitle.textContent = 'Level Complete!';
+            } else {
+                resultsEmoji.textContent = '⏰';
+                resultsTitle.textContent = 'Time\'s Up!';
+            }
+            
+            resultsScore.textContent = `Final Score: ${finalScore} points`;
+            
+            // Generate enhanced feedback
+            feedbackList.innerHTML = '';
+            
+            // Show correct items collected
+            correctItems.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>✅</span> <div><strong>${item.name}:</strong> ${item.reason}</div>`;
+                feedbackList.appendChild(li);
+            });
+            
+            // Show incorrect items collected
+            incorrectItems.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>❌</span> <div><strong>${item.name}:</strong> ${item.reason}</div>`;
+                feedbackList.appendChild(li);
+            });
+            
+            // Show missed correct items
+            const missedItems = currentLevel.correctItems.filter(correctItem => 
+                !correctItems.some(collected => collected.name === correctItem.name)
+            );
+            
+            missedItems.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>⚠️</span> <div><strong>Missed ${item.name}:</strong> ${item.reason}</div>`;
+                feedbackList.appendChild(li);
+            });
+            
+            showScreen('resultsScreen');
+        }
+
+        function restartLevel() {
+            if (currentLevel) {
+                resetGame();
+                setupGame();
+                showScreen('gameScreen');
+                speak("Restarting level. Apply what you learned to improve your score!");
+                startTimer();
+            }
+        }
+
+        // Initialize the game
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load voices when available
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = function() {
+                    // Voices loaded
+                };
+            }
+            
+            // Initialize audio context on first user interaction
+            document.addEventListener('click', initAudio, { once: true });
+            
+            // Enhanced keyboard navigation support for accessibility
+            document.addEventListener('keydown', (e) => {
+                // Prevent default for accessibility shortcuts
+                const accessibilityKeys = ['v', 'V', 'm', 'M', 'h', 'H', 'Escape', 'F1'];
+                if (accessibilityKeys.includes(e.key)) {
+                    e.preventDefault();
+                }
+                
+                switch(e.key) {
+                    case 'Escape':
+                        showHome();
+                        speakInstruction("Returning to main menu");
+                        break;
+                        
+                    case 'v':
+                    case 'V':
+                        toggleVoice();
+                        break;
+                        
+                    case 'm':
+                    case 'M':
+                        toggleMusic();
+                        break;
+                        
+                    case 'h':
+                    case 'H':
+                        toggleKeyboardHelp();
+                        break;
+                        
+                    case 'F1':
+                        speakInstruction("PrepPal accessibility help. Press V to toggle voice narration. Press M to toggle forest background music. Press H to show keyboard shortcuts. Press Tab to navigate between items. Press Enter or Space to select items. Press Escape to return to main menu.");
+                        break;
+                        
+                    case 'ArrowRight':
+                    case 'ArrowDown':
+                        if (document.activeElement) {
+                            focusNextElement();
+                        }
+                        break;
+                        
+                    case 'ArrowLeft':
+                    case 'ArrowUp':
+                        if (document.activeElement) {
+                            focusPreviousElement();
+                        }
+                        break;
+                        
+                    case '1':
+                    case '2':
+                    case '3':
+                    case '4':
+                    case '5':
+                    case '6':
+                    case '7':
+                    case '8':
+                        // Quick level selection
+                        const levelIndex = parseInt(e.key) - 1;
+                        const levelCards = document.querySelectorAll('.level-card');
+                        if (levelCards[levelIndex]) {
+                            levelCards[levelIndex].click();
+                        }
+                        break;
+                }
+            });
+            
+            // Focus management functions
+            function focusNextElement() {
+                const focusableElements = document.querySelectorAll(
+                    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                );
+                const currentIndex = Array.from(focusableElements).indexOf(document.activeElement);
+                const nextIndex = (currentIndex + 1) % focusableElements.length;
+                focusableElements[nextIndex].focus();
+                
+                // Announce focused element
+                const element = focusableElements[nextIndex];
+                const label = element.getAttribute('aria-label') || element.textContent || element.title;
+                if (label && voiceEnabled) {
+                    speak(label.trim());
+                }
+            }
+            
+            function focusPreviousElement() {
+                const focusableElements = document.querySelectorAll(
+                    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                );
+                const currentIndex = Array.from(focusableElements).indexOf(document.activeElement);
+                const prevIndex = currentIndex === 0 ? focusableElements.length - 1 : currentIndex - 1;
+                focusableElements[prevIndex].focus();
+                
+                // Announce focused element
+                const element = focusableElements[prevIndex];
+                const label = element.getAttribute('aria-label') || element.textContent || element.title;
+                if (label && voiceEnabled) {
+                    speak(label.trim());
+                }
+            }
+            
+            function toggleKeyboardHelp() {
+                const help = document.getElementById('keyboardHelp');
+                const isVisible = help.classList.contains('show');
+                
+                if (isVisible) {
+                    help.classList.remove('show');
+                    speakInstruction("Keyboard help hidden");
+                } else {
+                    help.classList.add('show');
+                    speakInstruction("Keyboard help displayed. Press H again to hide.");
+                }
+            }
+            
+            // Enhanced welcome message for accessibility
+            setTimeout(() => {
+                speakEmergency("Welcome to PrepPal! Your fully accessible disaster preparedness training game. This game is specially designed to support blind, visually impaired, and mentally disabled students. Press V to enable enhanced voice narration with detailed descriptions. Press M to enable calming forest background music with birds chirping. Press H to show keyboard shortcuts. Press F1 for accessibility help. Use Tab to navigate and Enter to select items. Let's learn life-saving emergency skills together!");
+            }, 1000);
+        });
+
+        // Accessibility enhancements
+        function announceScreenChange(message) {
+            const announcement = document.createElement('div');
+            announcement.setAttribute('aria-live', 'polite');
+            announcement.setAttribute('aria-atomic', 'true');
+            announcement.style.position = 'absolute';
+            announcement.style.left = '-10000px';
+            announcement.textContent = message;
+            document.body.appendChild(announcement);
+            
+            setTimeout(() => {
+                document.body.removeChild(announcement);
+            }, 1000);
+        }
+
+        // Enhanced error handling
+        window.addEventListener('error', function(e) {
+            console.error('PrepPal Error:', e.error);
+            speak("An error occurred. Please refresh the page to continue.", true);
+        });
+
+        // Performance monitoring
+        let gameStartTime = Date.now();
+        function logPerformance(action) {
+            const elapsed = Date.now() - gameStartTime;
+            console.log(`PrepPal Performance - ${action}: ${elapsed}ms`);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97fe4b2f306f3211',t:'MTc1ODAwNDAwMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

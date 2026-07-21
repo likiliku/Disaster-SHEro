@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Register</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="card">
+    <h2>Register</h2>
+    <form id="regForm">
+      <label>Username</label>
+      <input name="username" required />
+      <label>Email (optional)</label>
+      <input name="email" type="email" />
+      <label>Password</label>
+      <input name="password" type="password" required />
+      <button type="submit">Register</button>
+    </form>
+    <p>Already have an account? <a href="/">Login</a></p>
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('regForm');
+    const msg = document.getElementById('msg');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      const fd = new FormData(form);
+      const body = { username: fd.get('username'), password: fd.get('password'), email: fd.get('email') };
+      try {
+        const res = await fetch('/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json();
+        if (!res.ok) {
+          msg.textContent = data.error || 'Registration failed';
+        } else {
+          msg.textContent = 'Registered and logged in as ' + body.username;
+          // redirect to protected home page after successful registration/login
+          window.location.href = '/home';
+        }
+      } catch (err) {
+        msg.textContent = 'Network error';
+      }
+    });
+  </script>
+</body>
+</html>

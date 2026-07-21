@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Response Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .alert-flash {
+            animation: flash 1s infinite;
+        }
+        
+        @keyframes flash {
+            0%, 100% { background-color: rgb(239 68 68); }
+            50% { background-color: rgb(220 38 38); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* small spinner used in loading states */
+        .spinner {
+            border: 3px solid rgba(0,0,0,0.08);
+            border-top-color: #3b82f6; /* blue-500 */
+            border-radius: 9999px;
+            width: 14px;
+            height: 14px;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-pink-100 min-h-screen">
+    <!-- Back to Home Button -->
+    <div class="w-full flex justify-start p-4">
+        <button onclick="window.location.href='/home'" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg shadow-sm transition-all flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Back to Home
+        </button>
+    </div>
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="px-6 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">🚨</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">Disaster SHEro Dashboard</h1>
+                        <p class="text-sm text-gray-500">Real-time disaster monitoring & response</p>
+                    </div>
+                </div>
+                <div class="flex flex-col md:flex-row md:items-center gap-2 md:gap-6">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-gray-600 font-medium">Date & Time:</span>
+                        <span id="currentDateTime" class="text-sm text-gray-800 font-semibold"></span>
+                    </div>
+                    <!-- Location selector removed per request -->
+                    <div class="flex items-center gap-2">
+                        <button id="alertsTabBtn" onclick="toggleAlertsPanel()" class="bg-red-600 text-white px-3 py-1 rounded font-medium hover:bg-red-700 transition-colors text-sm flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12A9 9 0 1112 3a9 9 0 019 9z"></path></svg>
+                            <span>Alerts</span>
+                            <span id="alertsBadge" class="bg-white text-red-600 font-bold px-2 py-0.5 rounded-full text-xs hidden">0</span>
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <a href="tel:108" class="bg-red-600 text-white px-3 py-1 rounded font-medium hover:bg-red-700 transition-colors text-sm">Call 108</a>
+                        <a href="tel:100" class="bg-blue-600 text-white px-3 py-1 rounded font-medium hover:bg-blue-700 transition-colors text-sm">Police</a>
+                        <a href="tel:101" class="bg-yellow-500 text-white px-3 py-1 rounded font-medium hover:bg-yellow-600 transition-colors text-sm">Fire Service</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            function updateDateTime() {
+                var now = new Date();
+                var options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+                document.getElementById('currentDateTime').textContent = now.toLocaleString('en-IN', options);
+            }
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+        </script>
+<script>
+</script>
+    </header>
+        <!-- Alerts Panel (hidden by default) -->
+        <div id="alertsTabPanelWrapper" class="max-w-4xl mx-auto mt-4 px-4">
+            <div id="alertsTabPanel" class="bg-red-50 border border-red-200 text-red-900 p-4 rounded-lg shadow-lg">
+                <div class="flex items-start gap-3">
+                    <div class="text-2xl">⚠️</div>
+                    <div id="alertsMessage" class="font-semibold text-lg">No disaster is happening.</div>
+                    <div class="ml-auto flex items-center gap-2">
+                        <button onclick="dismissAlert()" class="text-sm text-red-700 font-semibold">Dismiss</button>
+                        <button onclick="closeAlertsPanel()" class="text-sm text-gray-700">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Weather Report Widget -->
+    <div id="weatherWidget" class="max-w-md mx-auto mt-4 mb-6 bg-blue-100 rounded-xl shadow p-4 flex items-center space-x-4">
+        <div>
+            <div class="text-lg font-semibold text-blue-800" id="weatherCity">Loading...</div>
+            <div class="text-2xl font-bold text-blue-900" id="weatherTemp"></div>
+            <div class="text-sm text-blue-700" id="weatherDesc"></div>
+        </div>
+        <img id="weatherIcon" src="" alt="Weather Icon" class="w-16 h-16" style="display:none;" />
+    </div>
+    <script>
+        // Live Weather Report
+        async function fetchWeather(city = 'Punjab') {
+            const apiKey = '45cf3152364ee7827d993554ead11a58'; // <-- Replace with your OpenWeatherMap API key
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+            try {
+                const res = await fetch(url);
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    console.error('Weather API error:', res.status, errorText);
+                    throw new Error('Weather data not found');
+                }
+                const data = await res.json();
+                document.getElementById('weatherCity').textContent = data.name;
+                document.getElementById('weatherTemp').textContent = Math.round(data.main.temp) + '°C';
+                document.getElementById('weatherDesc').textContent = data.weather[0].description;
+                const icon = data.weather[0].icon;
+                const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+                const iconImg = document.getElementById('weatherIcon');
+                iconImg.src = iconUrl;
+                iconImg.style.display = 'block';
+            } catch (err) {
+                document.getElementById('weatherCity').textContent = 'Weather unavailable';
+                document.getElementById('weatherTemp').textContent = '';
+                document.getElementById('weatherDesc').textContent = '';
+                document.getElementById('weatherIcon').style.display = 'none';
+                console.error('Weather fetch error:', err);
+            }
+        }
+        // Attempt to use the user's current location for weather on page load.
+        // Falls back to the default city if geolocation is unavailable or denied.
+        function useCurrentLocationForWeather() {
+            if (!navigator.geolocation) {
+                console.warn('Geolocation not supported');
+                fetchWeather('Punjab');
+                return;
+            }
+            // show a quick placeholder while permission is requested
+            const cityEl = document.getElementById('weatherCity');
+            if (cityEl) cityEl.textContent = 'Detecting location…';
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    fetchWeatherByCoords(lat, lon);
+                },
+                (err) => {
+                    console.warn('Geolocation error', err);
+                    fetchWeather('Punjab');
+                },
+                { enableHighAccuracy: false, timeout: 7000, maximumAge: 5 * 60 * 1000 }
+            );
+        }
+
+        async function fetchWeatherByCoords(lat, lon) {
+            const apiKey = '45cf3152364ee7827d993554ead11a58';
+            const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+            try {
+                const res = await fetch(url);
+                if (!res.ok) {
+                    console.error('Weather API error by coords:', res.status);
+                    throw new Error('Weather data not found');
+                }
+                const data = await res.json();
+                document.getElementById('weatherCity').textContent = data.name || 'Your location';
+                document.getElementById('weatherTemp').textContent = Math.round(data.main.temp) + '°C';
+                document.getElementById('weatherDesc').textContent = data.weather[0].description;
+                const icon = data.weather[0].icon;
+                const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+                const iconImg = document.getElementById('weatherIcon');
+                iconImg.src = iconUrl;
+                iconImg.style.display = 'block';
+            } catch (err) {
+                console.error('fetchWeatherByCoords error:', err);
+                fetchWeather('Punjab');
+            }
+        }
+
+        // Try geolocation on DOMContentLoaded so other DOM listeners run as expected
+        document.addEventListener('DOMContentLoaded', function() {
+            useCurrentLocationForWeather();
+        });
+    </script>
+
+    <!-- Top Global Events panel removed — using compact sidebar card instead -->
+
+    <!-- Top alert banner removed per user request. Use Alerts panel below header for details. -->
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white shadow-sm h-screen sticky top-0">
+            <nav class="p-4 space-y-2">
+                <a href="#" class="flex items-center space-x-3 px-3 py-2 bg-red-50 text-red-700 rounded-lg font-medium">
+                    <span>📊</span>
+                    <span>Dashboard</span>
+                </a>
+            </nav>
+            <!-- Sidebar: compact Global Emergency Events -->
+            <div class="p-4">
+                <div class="bg-white border rounded-lg p-3 shadow-sm">
+                    <div class="flex items-start justify-between mb-2">
+                        <div>
+                            <!-- Make the title itself a button that toggles the sidebar events list -->
+                            <button id="toggleGlobalEventsBtn" onclick="toggleGlobalEvents()" class="text-left w-full">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-2 h-2 bg-red-500 rounded-full pulse-dot" aria-hidden="true"></div>
+                                    <div>
+                                        <div class="text-sm font-semibold text-gray-800">Global Emergency Events</div>
+                                        <div class="text-xs text-red-600 font-medium">(happening right now)</div>
+                                    </div>
+                                </div>
+                                <div id="globalEventsUpdated" class="text-xs text-gray-400 mt-1 hidden">Updated: —</div>
+                            </button>
+                        </div>
+                        <!-- Show previous events on demand (faster initial load) and Refresh to reload current events -->
+                        <div class="flex items-center gap-2">
+                            <button id="loadPrevBtn" onclick="fetchPreviousEvents()" class="text-xs text-gray-600 hidden">Show previous</button>
+                            <button onclick="populateGlobalEventsPanel(); document.getElementById('sidebarGlobalEvents').classList.remove('hidden');" class="text-xs text-blue-600">Refresh</button>
+                        </div>
+                    </div>
+                    <!-- Hidden by default; clicking the title button will show/hide this container -->
+                    <div id="sidebarGlobalEvents" class="text-xs text-gray-600 space-y-2 hidden max-h-64 overflow-auto">
+                        <div class="flex items-center gap-2">
+                            <div class="spinner" aria-hidden="true"></div>
+                            <span class="text-gray-700">Loading…</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6">
+
+            <!-- Preparedness Overview -->
+            <section class="mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <!-- Risk Level Indicator -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg border-8 border-blue-400 flex flex-col items-center justify-center">
+                        <h2 class="text-lg font-semibold mb-2 text-gray-900">Risk Level</h2>
+                        <div id="riskLevel" class="text-2xl font-bold px-4 py-2 rounded-full bg-green-400 text-green-900">Safe</div>
+                        <p class="mt-2 text-sm text-gray-500">Based on weather & alerts</p>
+                    </div>
+                    <!-- Report a Hazard -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-3">Report a Hazard</h2>
+                            <div class="bg-white rounded-xl shadow-sm border-8 border-red-400 p-6 mb-2">
+                            <h2 class="text-lg font-semibold text-gray-900 mb-3">Report a Hazard</h2>
+                            <form class="space-y-3">
+                            <input type="text" placeholder="Your Name (optional)" class="border rounded px-2 py-1 w-full text-sm" />
+                            <select id="hazardType" class="border rounded px-2 py-1 w-full text-sm">
+                                <option>Gas Leak</option>
+                                <option>Cracks in Building</option>
+                                <option>Flooding</option>
+                                <option>Fire</option>
+                                <option selected>Other</option>
+                            </select>
+                            <textarea placeholder="Describe the hazard..." class="border rounded px-2 py-1 w-full text-sm" rows="2"></textarea>
+                            <button type="submit" id="reportHazardBtn" class="bg-red-600 text-white px-3 py-1 rounded font-medium hover:bg-red-700 transition-colors text-sm">Report</button>
+                        </form>
+                        <script>
+                        // Update Risk Level based on hazard type
+                        document.addEventListener('DOMContentLoaded', function() {
+                            var reportForm = document.querySelector('.bg-white.rounded-xl.shadow-sm.border.border-gray-100.p-6 form');
+                            var hazardTypeSelect = document.getElementById('hazardType');
+                            var riskLevelDiv = document.getElementById('riskLevel');
+                            // Set default to Safe
+                            if (riskLevelDiv) {
+                                riskLevelDiv.textContent = 'Safe';
+                                riskLevelDiv.className = 'text-2xl font-bold px-4 py-2 rounded-full bg-green-400 text-green-900';
+                            }
+                            if (reportForm && hazardTypeSelect && riskLevelDiv) {
+                                // auto-detect location for reports
+                                var detectedLocation = null; // { lat, lon, display }
+                                function setLocationDisplay(text) {
+                                    var el = document.getElementById('reportLocationDisplay');
+                                    if (!el) {
+                                        el = document.createElement('div');
+                                        el.id = 'reportLocationDisplay';
+                                        el.className = 'text-xs text-gray-500 mt-1';
+                                        reportForm.insertBefore(el, reportForm.querySelector('button'));
+                                    }
+                                    el.textContent = text;
+                                }
+
+                                // try to get geolocation (best-effort)
+                                if (navigator.geolocation) {
+                                    navigator.geolocation.getCurrentPosition(function(pos) {
+                                        detectedLocation = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+                                        // try reverse geocoding using Nominatim (best-effort, may be rate-limited)
+                                        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + detectedLocation.lat + '&lon=' + detectedLocation.lon)
+                                        .then(r => r.json()).then(j => {
+                                            detectedLocation.display = j.display_name || (detectedLocation.lat.toFixed(4) + ',' + detectedLocation.lon.toFixed(4));
+                                            setLocationDisplay('Detected location: ' + detectedLocation.display);
+                                        }).catch(() => {
+                                            setLocationDisplay('Detected coordinates: ' + detectedLocation.lat.toFixed(4) + ', ' + detectedLocation.lon.toFixed(4));
+                                        });
+                                    }, function(err) {
+                                        console.warn('Report geolocation failed', err);
+                                        setLocationDisplay('Location: not available (permission denied)');
+                                    }, { enableHighAccuracy: false, timeout: 7000 });
+                                } else {
+                                    setLocationDisplay('Location: not supported');
+                                }
+
+                                reportForm.addEventListener('submit', async function(e) {
+                                    e.preventDefault();
+                                    var hazard = hazardTypeSelect.value;
+                                    var desc = reportForm.querySelector('textarea').value || '';
+                                    var reporter = reportForm.querySelector('input[type="text"]').value || '';
+
+                                    var risk = 'Safe';
+                                    var color = 'bg-green-400 text-green-900';
+                                    if (hazard === 'Fire' || hazard === 'Flooding') {
+                                        risk = 'High';
+                                        color = 'bg-red-500 text-white';
+                                    } else if (hazard === 'Gas Leak' || hazard === 'Other') {
+                                        risk = 'Medium';
+                                        color = 'bg-yellow-400 text-yellow-900';
+                                    } else if (hazard === 'Cracks in Building') {
+                                        risk = 'Low';
+                                        color = 'bg-green-400 text-green-900';
+                                    }
+
+                                    // update risk UI
+                                    riskLevelDiv.textContent = risk;
+                                    riskLevelDiv.className = 'text-2xl font-bold px-4 py-2 rounded-full ' + color;
+
+                                    // Prepare payload with location if available
+                                    var payload = { type: hazard, description: desc, reporter: reporter };
+                                    if (detectedLocation) payload.location = detectedLocation.display || (detectedLocation.lat + ',' + detectedLocation.lon);
+
+                                    try {
+                                        const res = await fetch('/api/emergencies', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                                        const data = await res.json();
+                                        if (!res.ok) {
+                                            console.error('Failed to report hazard', data);
+                                            showToast('Failed to report hazard');
+                                            return;
+                                        }
+                                        const ev = data.event;
+                                        // update sidebar list quickly by prepending new item
+                                        const sidebar = document.getElementById('sidebarGlobalEvents');
+                                        if (sidebar) {
+                                            const item = document.createElement('div');
+                                            item.className = 'p-3 border rounded bg-gray-50';
+                                            item.innerHTML = '<div class="flex items-start justify-between"><div class="flex-1 pr-3"><div class="font-semibold text-gray-900">' + (ev.type || 'Hazard Report') + '</div><div class="text-xs text-gray-600">' + (new Date(ev.timestamp)).toLocaleString() + '</div><div class="text-xs text-gray-500 mt-1">' + (ev.location || '') + '</div></div></div>';
+                                            sidebar.insertBefore(item, sidebar.firstChild);
+                                        }
+
+                                        // open alerts panel and set message
+                                        const panelMsg = document.getElementById('alertsMessage');
+                                        const badge = document.getElementById('alertsBadge');
+                                        if (panelMsg) panelMsg.textContent = 'New hazard reported: ' + (ev.type || 'Hazard') + (ev.location ? ' at ' + ev.location : '');
+                                        if (badge) { badge.textContent = '1'; badge.classList.remove('hidden'); }
+                                        // show toast
+                                        showToast('Report submitted — responders notified');
+                                        // optionally trigger any other UI actions
+                                    } catch (err) {
+                                        console.error('report error', err);
+                                        showToast('Network error while reporting');
+                                    }
+                                });
+                            }
+                        });
+                        </script>
+                        </div>
+                    </div>
+                    <!-- Preparedness Score -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col items-center justify-center">
+                        <div class="rounded-xl border-8 border-green-400 p-3 mb-2">
+                            <h2 class="text-lg font-semibold mb-2 text-gray-900">Preparedness Score</h2>
+                            <div id="gameScore" class="text-4xl font-extrabold text-green-600">0</div>
+                            <p class="mt-2 text-sm text-gray-500">Your score from games</p>
+                            <div class="mt-2 w-full bg-gray-200 rounded-full h-3">
+                                <div id="gameScoreBar" class="bg-green-500 h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <p class="mt-1 text-xs text-gray-400">Gamified score</p>
+                            <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                var score = Number(localStorage.getItem('dh_score') || 0);
+                                var gameScoreDiv = document.getElementById('gameScore');
+                                var gameScoreBar = document.getElementById('gameScoreBar');
+                                gameScoreDiv.textContent = score;
+                                // Assume max score is 100 for bar calculation
+                                var percent = Math.min(100, Math.round((score / 100) * 100));
+                                gameScoreBar.style.width = percent + '%';
+                            });
+                            </script>
+                        </div>
+                    </div>
+                    <!-- Voluntary Approach -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-3">Voluntary Approach</h2>
+                        <p class="text-sm text-gray-700 mb-4">Empower your community by joining hands in disaster preparedness and response. Volunteers play a crucial role in saving lives and supporting recovery efforts.</p>
+                        <form class="space-y-3">
+                            <input type="text" placeholder="Your Name" class="border rounded px-2 py-1 w-full text-sm" />
+                            <input type="email" placeholder="Email Address" class="border rounded px-2 py-1 w-full text-sm" />
+                            <select class="border rounded px-2 py-1 w-full text-sm">
+                                <option>Choose Volunteer Role</option>
+                                <option>Disaster Response Team</option>
+                                <option>Awareness Drives</option>
+                                <option>Shelter Management</option>
+                                <option>Medical Assistance</option>
+                            </select>
+                            <button type="submit" id="volunteerSignupBtn" class="bg-green-600 text-white px-3 py-1 rounded font-medium hover:bg-green-700 transition-colors text-sm">Sign Up as Volunteer</button>
+                        </form>
+                        <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            var volunteerForm = document.querySelector('.bg-white.rounded-xl.shadow-sm.border.border-gray-100.p-6 form');
+                            if (volunteerForm) {
+                                volunteerForm.addEventListener('submit', function(e) {
+                                    e.preventDefault();
+                                });
+                            }
+                        });
+                        </script>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Content removed per request: Preparedness Leaderboard, Evacuation Plans, Emergency Kit Checklist,
+                 Helpline Directory, Quick Actions & Resource Status were deleted to simplify the dashboard. -->
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed top-4 right-4 bg-green-600 text-white p-4 rounded-lg shadow-lg slide-in hidden">
+        <div class="flex items-center space-x-3">
+            <span class="text-xl">✅</span>
+            <span id="toastMessage">Action completed successfully</span>
+        </div>
+    </div>
+
+    <script>
+        // Simulate real-time updates
+        function updateStats() {
+            const incidents = document.querySelector('.text-red-600');
+            if (incidents) {
+                const current = parseInt(incidents.textContent);
+                incidents.textContent = Math.max(1, current + Math.floor(Math.random() * 3) - 1);
+            }
+        }
+
+        function dismissAlert() {
+            // Dismiss now closes the Alerts panel (top banner removed)
+            const p = document.getElementById('alertsTabPanel');
+            if (p) p.classList.add('hidden');
+            const badge = document.getElementById('alertsBadge');
+            if (badge) badge.classList.add('hidden');
+        }
+
+        // Alerts panel controls (separate tab/panel)
+        function openAlertsPanel() {
+            const p = document.getElementById('alertsTabPanel');
+            if (p) p.classList.remove('hidden');
+            const badge = document.getElementById('alertsBadge');
+            if (badge) badge.classList.add('hidden');
+        }
+
+        function closeAlertsPanel() {
+            const p = document.getElementById('alertsTabPanel');
+            if (p) p.classList.add('hidden');
+        }
+
+        function toggleAlertsPanel() {
+            const p = document.getElementById('alertsTabPanel');
+            if (!p) return;
+            p.classList.toggle('hidden');
+            // hide badge when opened
+            const badge = document.getElementById('alertsBadge');
+            if (badge && !p.classList.contains('hidden')) badge.classList.add('hidden');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function triggerAlert() {
+            showToast('Emergency alert sent to all registered devices');
+        }
+
+        function deployTeam() {
+            showToast('Response team dispatched to incident location');
+        }
+
+        function openShelter() {
+            showToast('Emergency shelter activated and ready for evacuees');
+        }
+
+        function requestResources() {
+            showToast('Resource request submitted to regional command');
+        }
+
+        function refreshIncidents() {
+            showToast('Incident data refreshed from all monitoring stations');
+        }
+
+        // Simulate real-time updates every 30 seconds
+        setInterval(updateStats, 30000);
+
+        // Add some interactivity to incident cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const incidentCards = document.querySelectorAll('#incidentsList > div');
+            incidentCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    card.style.transform = 'scale(1.02)';
+                    setTimeout(() => {
+                        card.style.transform = 'scale(1)';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+    <script>
+    // Real-time disaster monitoring using NASA EONET (no API key required)
+            const CHECK_INTERVAL_MS = 60 * 1000; // 60s
+            const NEARBY_KM = 200; // threshold for 'nearby' events
+            let userPos = null;
+            // store last fetched open event ids so we can avoid duplicating when loading previous events later
+            let lastOpenIds = new Set();
+
+            function haversineKm(lat1, lon1, lat2, lon2) {
+                function toRad(v){ return v * Math.PI/180; }
+                const R = 6371; // km
+                const dLat = toRad(lat2 - lat1);
+                const dLon = toRad(lon2 - lon1);
+                const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                return R * c;
+            }
+
+            function showDisasterAlert(ev, distanceKm) {
+                const riskLevelDiv = document.getElementById('riskLevel');
+
+                const type = (ev.categories && ev.categories[0] && ev.categories[0].title) || 'Unknown';
+                const when = (ev.geometries && ev.geometries[0] && ev.geometries[0].date) ? new Date(ev.geometries[0].date).toLocaleString() : 'Unknown time';
+
+                // populate the Alerts panel (top banner removed)
+
+                    // Populate the Alerts panel message (only a single message required)
+                    const panelMsg = document.getElementById('alertsMessage');
+                    const badge = document.getElementById('alertsBadge');
+                    if (panelMsg) panelMsg.textContent = 'Natural disaster is detected.';
+                    if (badge) { badge.textContent = '1'; badge.classList.remove('hidden'); }
+                }
+                    // Ensure the alerts panel is visible
+                    async function populateGlobalEventsPanel() {
+                        // Target the sidebar container for events
+                        const list = document.getElementById('sidebarGlobalEvents');
+                        const updatedEl = document.getElementById('globalEventsUpdated');
+                        if (!list) return;
+                        // show spinner + loading text
+                        list.innerHTML = '<div class="flex items-center gap-2"><div class="spinner" aria-hidden="true"></div><div class="text-gray-500">Loading global events…</div></div>';
+                        // ensure visible when actively populating
+                        list.classList.remove('hidden');
+
+                        // Try to load local reported emergencies first (from app DB)
+                        try {
+                            const localRes = await fetch('/api/emergencies');
+                            if (localRes && localRes.ok) {
+                                const localJson = await localRes.json();
+                                if (localJson && localJson.events && localJson.events.length) {
+                                    // render local events at top
+                                    const localHtml = localJson.events.map(function(ev) {
+                                        const when = ev.timestamp ? new Date(ev.timestamp).toLocaleString() : 'Just now';
+                                        const loc = ev.location || '';
+                                        return '\n                                        <div class="p-3 border rounded bg-gray-50">\n                                            <div class="flex items-start justify-between">\n                                                <div class="flex-1 pr-3">\n                                                    <div class="font-semibold text-gray-900">' + (ev.type || 'Reported Hazard') + ' <span class="text-xs text-gray-500 ml-2">(Reported)</span></div>\n                                                    <div class="text-xs text-gray-600">By: ' + (ev.reporter || 'Anonymous') + ' · ' + when + '</div>\n                                                    <div class="text-xs text-gray-500 mt-1">' + (loc) + '</div>\n                                                    <div class="text-xs text-gray-500 mt-1">' + (ev.description ? (ev.description.substring(0,120)) : '') + '</div>\n                                                </div>\n                                            </div>\n                                        </div>';
+                                    }).join('');
+                                    // prepend to current list content
+                                    list.innerHTML = localHtml + '<div class="text-xs text-gray-400 mt-2">Local reports</div>' + list.innerHTML;
+                                    if (updatedEl) { updatedEl.textContent = 'Updated: ' + new Date().toLocaleTimeString(); updatedEl.classList.remove('hidden'); }
+                                }
+                            }
+                        } catch (err) {
+                            console.warn('Failed to load local emergencies', err);
+                        }
+
+                    // Helper to determine if coordinates fall inside India's approximate bounding box
+                    function isIndiaCoord(lat, lon) {
+                        return lat >= 6.5 && lat <= 35.5 && lon >= 68.0 && lon <= 97.5;
+                    }
+
+                    // Load previous (closed) events on demand
+                    async function fetchPreviousEvents() {
+                        const list = document.getElementById('sidebarGlobalEvents');
+                        const updatedEl = document.getElementById('globalEventsUpdated');
+                        if (!list) return;
+
+                        // small inline helper (same logic as used above) to detect India and prioritize
+                        function isIndiaCoord(lat, lon) {
+                            return lat >= 6.5 && lat <= 35.5 && lon >= 68.0 && lon <= 97.5;
+                        }
+                        function prioritizeIndiaLocal(arr) {
+                            const indiaArr = [];
+                            const otherArr = [];
+                            for (const ev of arr) {
+                                const geom = (ev.geometries && ev.geometries[0] && ev.geometries[0].coordinates) ? ev.geometries[0].coordinates : null;
+                                if (geom && geom.length >= 2) {
+                                    const lon = geom[0]; const lat = geom[1];
+                                    if (isIndiaCoord(lat, lon)) { indiaArr.push(ev); continue; }
+                                }
+                                otherArr.push(ev);
+                            }
+                            return indiaArr.concat(otherArr);
+                        }
+                        function renderItemsLocal(arr) {
+                            return arr.map(function(ev) {
+                                var type = (ev.categories && ev.categories[0] && ev.categories[0].title) || 'Unknown';
+                                var when = (ev.geometries && ev.geometries[0] && ev.geometries[0].date) ? new Date(ev.geometries[0].date).toLocaleString() : 'Unknown time';
+                                var geom = (ev.geometries && ev.geometries[0] && ev.geometries[0].coordinates) ? ev.geometries[0].coordinates : null;
+                                var coordsText = geom ? ('Lat: ' + geom[1].toFixed(2) + ', Lon: ' + geom[0].toFixed(2)) : '';
+                                var sourceUrl = (ev.sources && ev.sources[0] && ev.sources[0].url) ? ev.sources[0].url : null;
+                                var titleEsc = ev.title || 'Untitled event';
+                                var isIndia = geom && geom.length >= 2 && isIndiaCoord(geom[1], geom[0]);
+                                var isPrevious = !!ev.previous;
+                                var bgClass = isPrevious ? 'bg-white' : 'bg-gray-50';
+                                var prevBadge = isPrevious ? '<div class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">Previous</div>' : '';
+                                var linkHtml = sourceUrl ? ('<a href="' + sourceUrl + '" target="_blank" class="text-blue-600 hover:underline text-sm">More</a>') : '';
+                                return '\n                                        <div class="p-3 border rounded ' + bgClass + '">\n                                            <div class="flex items-start justify-between">\n                                                <div class="flex-1 pr-3">\n                                                    <div class="flex items-center gap-2">\n                                                        <div class="font-semibold text-gray-900 truncate">' + titleEsc + '</div>' + (isIndia ? '<div class="text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded-full">India</div>' : '') + prevBadge + '\n                                                    </div>\n                                                    <div class="text-xs text-gray-600">Type: ' + type + ' · When: ' + when + '</div>\n                                                    <div class="text-xs text-gray-500 mt-1">' + coordsText + '</div>\n                                                </div>\n                                                <div class="ml-4 flex-shrink-0">' + linkHtml + '</div>\n                                            </div>\n                                        </div>';
+                            }).join('');
+                        }
+
+                        // show a small inline loader while previous events fetch
+                        const footer = document.createElement('div');
+                        footer.className = 'text-sm text-gray-500 mt-2 flex items-center gap-2';
+                        footer.innerHTML = '<div class="spinner" aria-hidden="true"></div><span>Loading previous events…</span>';
+                        list.appendChild(footer);
+                        const loadPrevBtn = document.getElementById('loadPrevBtn');
+                        if (loadPrevBtn) { loadPrevBtn.textContent = 'Loading…'; loadPrevBtn.disabled = true; }
+
+                        try {
+                            const controller = new AbortController();
+                            const timeoutId = setTimeout(() => controller.abort(), 30000);
+                            const resClosed = await fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=closed', { signal: controller.signal });
+                            clearTimeout(timeoutId);
+                            if (!resClosed || !resClosed.ok) throw new Error('EONET closed fetch failed');
+                            const jsonClosed = await resClosed.json();
+                            const closedEvents = jsonClosed.events || [];
+
+                            // filter out any that were already present in the open set
+                            const toShow = closedEvents.filter(function(ev) { return !lastOpenIds.has(ev.id); }).map(function(ev) { return Object.assign({}, ev, { previous: true }); });
+                            if (!toShow.length) {
+                                footer.textContent = 'No previous events found.';
+                            } else {
+                                const orderedPrev = prioritizeIndiaLocal(toShow);
+                                const header = document.createElement('div');
+                                header.className = 'text-xs text-gray-500 font-semibold mt-2';
+                                header.textContent = 'Previous events (' + orderedPrev.length + ')';
+                                list.appendChild(header);
+                                const prevHtml = renderItemsLocal(orderedPrev.slice(0, 12));
+                                const container = document.createElement('div');
+                                container.innerHTML = prevHtml;
+                                list.appendChild(container);
+                                if (updatedEl) { updatedEl.textContent = 'Updated: ' + new Date().toLocaleTimeString(); updatedEl.classList.remove('hidden'); }
+                            }
+                        } catch (err) {
+                            console.error('Previous events fetch error', err);
+                            footer.textContent = 'Failed to load previous events.';
+                        } finally {
+                            if (loadPrevBtn) { loadPrevBtn.textContent = 'Show previous'; loadPrevBtn.disabled = false; loadPrevBtn.classList.add('hidden'); }
+                        }
+                    }
+
+                    // helper to prioritize India and render items (used for both current and previous lists)
+                    function prioritizeIndia(arr) {
+                        const indiaArr = [];
+                        const otherArr = [];
+                        for (const ev of arr) {
+                            const geom = (ev.geometries && ev.geometries[0] && ev.geometries[0].coordinates) ? ev.geometries[0].coordinates : null;
+                            if (geom && geom.length >= 2) {
+                                const lon = geom[0];
+                                const lat = geom[1];
+                                if (isIndiaCoord(lat, lon)) { indiaArr.push(ev); continue; }
+                            }
+                            otherArr.push(ev);
+                        }
+                        return indiaArr.concat(otherArr);
+                    }
+
+                        function renderItems(arr) {
+                            return arr.map(function(ev) {
+                                var type = (ev.categories && ev.categories[0] && ev.categories[0].title) || 'Unknown';
+                                var when = (ev.geometries && ev.geometries[0] && ev.geometries[0].date) ? new Date(ev.geometries[0].date).toLocaleString() : 'Unknown time';
+                                var geom = (ev.geometries && ev.geometries[0] && ev.geometries[0].coordinates) ? ev.geometries[0].coordinates : null;
+                                var coordsText = geom ? ('Lat: ' + geom[1].toFixed(2) + ', Lon: ' + geom[0].toFixed(2)) : '';
+                                var sourceUrl = (ev.sources && ev.sources[0] && ev.sources[0].url) ? ev.sources[0].url : null;
+                                var titleEsc = ev.title || 'Untitled event';
+                                var isIndia = geom && geom.length >= 2 && isIndiaCoord(geom[1], geom[0]);
+                                var isPrevious = !!ev.previous;
+                                var bgClass = isPrevious ? 'bg-white' : 'bg-gray-50';
+                                var prevBadge = isPrevious ? '<div class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">Previous</div>' : '';
+                                var linkHtml = sourceUrl ? ('<a href="' + sourceUrl + '" target="_blank" class="text-blue-600 hover:underline text-sm">More</a>') : '';
+                                return '\n                                        <div class="p-3 border rounded ' + bgClass + '">\n                                            <div class="flex items-start justify-between">\n                                                <div class="flex-1 pr-3">\n                                                    <div class="flex items-center gap-2">\n                                                        <div class="font-semibold text-gray-900 truncate">' + titleEsc + '</div>' + (isIndia ? '<div class="text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded-full">India</div>' : '') + prevBadge + '\n                                                    </div>\n                                                    <div class="text-xs text-gray-600">Type: ' + type + ' · When: ' + when + '</div>\n                                                    <div class="text-xs text-gray-500 mt-1">' + coordsText + '</div>\n                                                </div>\n                                                <div class="ml-4 flex-shrink-0">' + linkHtml + '</div>\n                                            </div>\n                                        </div>';
+                            }).join('');
+                        }
+
+                        try {
+                            // Fetch only open (current) events first so UI responds faster; previous events load on demand.
+                            const controller = new AbortController();
+                            const timeoutId = setTimeout(() => controller.abort(), 30000);
+                            const resOpen = await fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open', { signal: controller.signal });
+                            clearTimeout(timeoutId);
+                            if (!resOpen || !resOpen.ok) throw new Error('EONET open fetch failed');
+                            const jsonOpen = await resOpen.json();
+                            const openEvents = jsonOpen.events || [];
+
+                            // remember open ids for dedup when loading previous events
+                            lastOpenIds = new Set(openEvents.map(e => e.id));
+
+                            const orderedCurrent = prioritizeIndia(openEvents || []);
+                            const currentHtml = orderedCurrent.length ? renderItems(orderedCurrent.slice(0, 12)) : '<div class="text-gray-600">No current global events detected right now.</div>';
+
+                            // show button to load previous events (user-initiated)
+                            const loadPrevBtn = document.getElementById('loadPrevBtn');
+                            if (loadPrevBtn) loadPrevBtn.classList.remove('hidden');
+
+                            list.innerHTML = currentHtml;
+                            if (updatedEl) { updatedEl.textContent = 'Updated: ' + new Date().toLocaleTimeString(); updatedEl.classList.remove('hidden'); }
+                        } catch (err) {
+                            if (err.name === 'AbortError') {
+                                list.innerHTML = '<div class="text-red-600">Request timed out.</div>';
+                            } else {
+                                console.error('Global events fetch error', err);
+                                list.innerHTML = '<div class="text-red-600">Failed to load global events.</div>';
+                            }
+                        }
+                    }
+
+                    // Populate on load (but keep hidden by default) and refresh every minute
+                    document.addEventListener('DOMContentLoaded', function() {
+                        // do not auto-open the sidebar; still refresh data periodically in background
+                        populateGlobalEventsPanel();
+                        setInterval(populateGlobalEventsPanel, 60 * 1000);
+                    });
+
+            async function checkNearbyEvents() {
+                if (!userPos) return;
+                const events = await fetchEonetEvents();
+                for (const ev of events) {
+                    if (!ev.geometries || !ev.geometries.length) continue;
+                    // use most recent geometry
+                    const geom = ev.geometries[0];
+                    // EONET coords are [lon, lat]
+                    const lon = geom.coordinates[0];
+                    const lat = geom.coordinates[1];
+                    const dist = haversineKm(userPos.latitude, userPos.longitude, lat, lon);
+                    if (dist <= NEARBY_KM) {
+                        showDisasterAlert(ev, dist);
+                        return; // show first close event
+                    }
+                }
+                // If no nearby events, show a friendly 'no disaster' message and reset risk level
+                const panelMsg = document.getElementById('alertsMessage');
+                const badge = document.getElementById('alertsBadge');
+                const riskLevelDiv = document.getElementById('riskLevel');
+                if (panelMsg) panelMsg.textContent = 'No disaster is happening.';
+                if (badge) badge.classList.add('hidden');
+                if (riskLevelDiv) {
+                    // leave previous user-set level if not changed, otherwise set to Safe
+                    if (riskLevelDiv.textContent === 'High') {
+                        riskLevelDiv.textContent = 'Safe';
+                        riskLevelDiv.className = 'text-2xl font-bold px-4 py-2 rounded-full bg-green-400 text-green-900';
+                    }
+                }
+            }
+
+            function startMonitoring() {
+                if (!navigator.geolocation) {
+                    console.warn('Geolocation not available');
+                    showToast('Geolocation not available — real-time local alerts disabled');
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    userPos = pos.coords;
+                    // initial check and then periodic
+                    checkNearbyEvents();
+                    setInterval(checkNearbyEvents, CHECK_INTERVAL_MS);
+                }, (err) => {
+                    console.warn('Geolocation error', err);
+                    showToast('Location access denied — local alerts disabled');
+                }, { enableHighAccuracy: true, maximumAge: 60 * 1000 });
+            }
+
+            // Start when page loaded
+            document.addEventListener('DOMContentLoaded', startMonitoring);
+    </script>
+</body>
+</html>
+cd "C:\Users\likhi\Downloads\daisater SHEro_Vl\daisater SHEro_V"
+npx http-server . -p 3000cd "C:\Users\likhi\Downloads\daisater SHEro_Vl\daisater SHEro_V"
+npx http-server . -p 3000npx serve -l 3000

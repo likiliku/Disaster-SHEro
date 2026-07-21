@@ -1,0 +1,3516 @@
+<!DOCTYPE html> 
+
+<html lang="en"> 
+
+<head> 
+
+    <meta charset="UTF-8"> 
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+
+    <title>Survival from Death 💀⚡</title> 
+
+    <style> 
+
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Poppins:wght@300;400;600;700&display=swap'); 
+
+         
+
+        * { 
+
+            margin: 0; 
+
+            padding: 0; 
+
+            box-sizing: border-box; 
+
+        } 
+
+         
+
+        :root { 
+
+            --primary-bg: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57); 
+
+            --card-bg: linear-gradient(135deg, #ff9a9e, #fecfef, #ffecd2); 
+
+            --score-bg: linear-gradient(135deg, #667eea, #764ba2); 
+
+            --button-bg: linear-gradient(135deg, #667eea, #764ba2); 
+
+        } 
+
+         
+
+        body { 
+
+            font-family: 'Poppins', sans-serif; 
+
+            background: var(--primary-bg); 
+
+            background-size: 400% 400%; 
+
+            animation: gradientWave 8s ease-in-out infinite; 
+
+            min-height: 100vh; 
+
+            overflow-x: hidden; 
+
+            position: relative; 
+
+            transition: all 0.5s ease; 
+
+        } 
+
+         
+
+        /* Aesthetic Theme Variations */ 
+
+        body.cotton-candy-theme { 
+
+            --primary-bg: linear-gradient(45deg, #ffb3d9, #ffc9e6, #ffe0f2, #f0e6ff); 
+
+            --card-bg: linear-gradient(135deg, #ffb3d9, #ffc9e6, #ffe0f2); 
+
+            --score-bg: linear-gradient(135deg, #ff99cc, #ffb3d9); 
+
+            --button-bg: linear-gradient(135deg, #ff99cc, #ffc9e6); 
+
+            --text-color: #8b2c5c; 
+
+            --title-color: #d63384; 
+
+            --subtitle-color: #ffffff; 
+
+        } 
+
+         
+
+        body.lavender-dreams-theme { 
+
+            --primary-bg: linear-gradient(45deg, #e6ccff, #f0d9ff, #f7e6ff, #fdf2ff); 
+
+            --card-bg: linear-gradient(135deg, #e6ccff, #f0d9ff, #f7e6ff); 
+
+            --score-bg: linear-gradient(135deg, #d9b3ff, #e6ccff); 
+
+            --button-bg: linear-gradient(135deg, #d9b3ff, #f0d9ff); 
+
+            --text-color: #6b46c1; 
+
+            --title-color: #8b5cf6; 
+
+            --subtitle-color: #ffffff; 
+
+        } 
+
+         
+
+        body.mint-fresh-theme { 
+
+            --primary-bg: linear-gradient(45deg, #ccffe6, #d9fff0, #e6fff7, #f2fffc); 
+
+            --card-bg: linear-gradient(135deg, #ccffe6, #d9fff0, #e6fff7); 
+
+            --score-bg: linear-gradient(135deg, #b3ffdb, #ccffe6); 
+
+            --button-bg: linear-gradient(135deg, #b3ffdb, #d9fff0); 
+
+            --text-color: #065f46; 
+
+            --title-color: #10b981; 
+
+            --subtitle-color: #ffffff; 
+
+        } 
+
+         
+
+        body.peach-blush-theme { 
+
+            --primary-bg: linear-gradient(45deg, #ffd9cc, #ffe6d9, #fff2e6, #fff7f0); 
+
+            --card-bg: linear-gradient(135deg, #ffd9cc, #ffe6d9, #fff2e6); 
+
+            --score-bg: linear-gradient(135deg, #ffccb3, #ffd9cc); 
+
+            --button-bg: linear-gradient(135deg, #ffccb3, #ffe6d9); 
+
+            --text-color: #c2410c; 
+
+            --title-color: #f97316; 
+
+            --subtitle-color: #ffffff; 
+
+        } 
+
+         
+
+        body.sky-blue-theme { 
+
+            --primary-bg: linear-gradient(45deg, #cce6ff, #d9f0ff, #e6f7ff, #f2fbff); 
+
+            --card-bg: linear-gradient(135deg, #cce6ff, #d9f0ff, #e6f7ff); 
+
+            --score-bg: linear-gradient(135deg, #b3d9ff, #cce6ff); 
+
+            --button-bg: linear-gradient(135deg, #b3d9ff, #d9f0ff); 
+
+            --text-color: #1e40af; 
+
+            --title-color: #3b82f6; 
+
+            --subtitle-color: #ffffff; 
+
+        } 
+
+         
+
+        body.sunset-coral-theme { 
+
+            --primary-bg: linear-gradient(45deg, #ff6b6b, #ff8e8e, #ffb3b3, #ffd9d9); 
+
+            --card-bg: linear-gradient(135deg, #ff6b6b, #ff8e8e, #ffb3b3); 
+
+            --score-bg: linear-gradient(135deg, #ff4757, #ff6b6b); 
+
+            --button-bg: linear-gradient(135deg, #ff4757, #ff8e8e); 
+
+            --text-color: #dc2626; 
+
+            --title-color: #ef4444; 
+
+            --subtitle-color: #ffffff; 
+
+        } 
+
+         
+
+        body.midnight-purple-theme { 
+
+            --primary-bg: linear-gradient(45deg, #2c2c54, #40407a, #706fd3, #a4a4d9); 
+
+            --card-bg: linear-gradient(135deg, #40407a, #706fd3, #a4a4d9); 
+
+            --score-bg: linear-gradient(135deg, #2c2c54, #40407a); 
+
+            --button-bg: linear-gradient(135deg, #40407a, #706fd3); 
+
+            --text-color: #e5e7eb; 
+
+            --title-color: #a78bfa; 
+
+            --subtitle-color: #d1d5db; 
+
+        } 
+
+         
+
+        body.forest-green-theme { 
+
+            --primary-bg: linear-gradient(45deg, #2d5016, #4a7c59, #6b9080, #a4c3b2); 
+
+            --card-bg: linear-gradient(135deg, #4a7c59, #6b9080, #a4c3b2); 
+
+            --score-bg: linear-gradient(135deg, #2d5016, #4a7c59); 
+
+            --button-bg: linear-gradient(135deg, #4a7c59, #6b9080); 
+
+            --text-color: #f3f4f6; 
+
+            --title-color: #6ee7b7; 
+
+            --subtitle-color: #d1fae5; 
+
+        } 
+
+         
+
+        body.rose-gold-theme { 
+
+            --primary-bg: linear-gradient(45deg, #e8b4b8, #f2c2c6, #f7d1d4, #fce0e2); 
+
+            --card-bg: linear-gradient(135deg, #e8b4b8, #f2c2c6, #f7d1d4); 
+
+            --score-bg: linear-gradient(135deg, #dea5aa, #e8b4b8); 
+
+            --button-bg: linear-gradient(135deg, #dea5aa, #f2c2c6); 
+
+            --text-color: #92400e; 
+
+            --title-color: #d97706; 
+
+            --subtitle-color: #ffffff; 
+
+        } 
+
+         
+
+        /* Dark Themes */ 
+
+        body.dark-galaxy-theme { 
+
+            --primary-bg: linear-gradient(45deg, #0f0f23, #1a1a2e, #16213e, #0f3460); 
+
+            --card-bg: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); 
+
+            --score-bg: linear-gradient(135deg, #0f0f23, #1a1a2e); 
+
+            --button-bg: linear-gradient(135deg, #16213e, #0f3460); 
+
+            --text-color: #e2e8f0; 
+
+            --title-color: #60a5fa; 
+
+            --subtitle-color: #cbd5e1; 
+
+        } 
+
+         
+
+        body.dark-neon-theme { 
+
+            --primary-bg: linear-gradient(45deg, #0a0a0a, #1a0a1a, #2a0a2a, #1a1a3a); 
+
+            --card-bg: linear-gradient(135deg, #1a0a1a, #2a0a2a, #1a1a3a); 
+
+            --score-bg: linear-gradient(135deg, #0a0a0a, #1a0a1a); 
+
+            --button-bg: linear-gradient(135deg, #2a0a2a, #1a1a3a); 
+
+            --text-color: #f8fafc; 
+
+            --title-color: #ff00ff; 
+
+            --subtitle-color: #00ffff; 
+
+        } 
+
+         
+
+        body.dark-ocean-theme { 
+
+            --primary-bg: linear-gradient(45deg, #0c1821, #1e3a5f, #2d5a87, #4a90a4); 
+
+            --card-bg: linear-gradient(135deg, #1e3a5f, #2d5a87, #4a90a4); 
+
+            --score-bg: linear-gradient(135deg, #0c1821, #1e3a5f); 
+
+            --button-bg: linear-gradient(135deg, #2d5a87, #4a90a4); 
+
+            --text-color: #f1f5f9; 
+
+            --title-color: #38bdf8; 
+
+            --subtitle-color: #bae6fd; 
+
+        } 
+
+         
+
+        body.dark-ember-theme { 
+
+            --primary-bg: linear-gradient(45deg, #1a0f0a, #2d1b0e, #4a2c17, #6b3e1a); 
+
+            --card-bg: linear-gradient(135deg, #2d1b0e, #4a2c17, #6b3e1a); 
+
+            --score-bg: linear-gradient(135deg, #1a0f0a, #2d1b0e); 
+
+            --button-bg: linear-gradient(135deg, #4a2c17, #6b3e1a); 
+
+            --text-color: #fef2f2; 
+
+            --title-color: #fb7185; 
+
+            --subtitle-color: #fecaca; 
+
+        } 
+
+         
+
+        /* Floating background elements */ 
+
+        .bg-element { 
+
+            position: fixed; 
+
+            pointer-events: none; 
+
+            z-index: 1; 
+
+            opacity: 0.1; 
+
+            animation: float 6s ease-in-out infinite; 
+
+        } 
+
+         
+
+        .bg-element:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; } 
+
+        .bg-element:nth-child(2) { top: 20%; right: 15%; animation-delay: 1s; } 
+
+        .bg-element:nth-child(3) { bottom: 20%; left: 20%; animation-delay: 2s; } 
+
+        .bg-element:nth-child(4) { bottom: 10%; right: 10%; animation-delay: 3s; } 
+
+         
+
+        .container { 
+
+            max-width: 1200px; 
+
+            margin: 0 auto; 
+
+            padding: 20px; 
+
+            position: relative; 
+
+            z-index: 10; 
+
+        } 
+
+         
+
+        .header { 
+
+            text-align: center; 
+
+            margin-bottom: 30px; 
+
+            animation: bounceIn 1s ease-out; 
+
+        } 
+
+         
+
+        .title { 
+
+            font-family: 'Fredoka One', cursive; 
+
+            font-size: 4rem; 
+
+            background: linear-gradient(45deg, var(--title-color, #ff6b6b), #4ecdc4, #45b7d1, #feca57); 
+
+            background-size: 400% 400%; 
+
+            background-clip: text; 
+            -webkit-background-clip: text; 
+
+            -webkit-text-fill-color: transparent; 
+
+            animation: gradientWave 3s ease-in-out infinite, bounce 2s ease-in-out infinite; 
+
+            text-shadow: 0 0 30px rgba(255, 107, 107, 0.5); 
+
+            margin-bottom: 10px; 
+
+        } 
+
+         
+
+        .subtitle { 
+
+            color: var(--subtitle-color, white); 
+
+            font-size: 1.4rem; 
+
+            font-weight: 600; 
+
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3); 
+
+            animation: pulse 2s ease-in-out infinite; 
+
+        } 
+
+         
+
+        .game-container { 
+
+            background: rgba(255, 255, 255, 0.95); 
+
+            border-radius: 25px; 
+
+            padding: 30px; 
+
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2); 
+
+            backdrop-filter: blur(15px); 
+
+            border: 3px solid rgba(255, 255, 255, 0.3); 
+
+            animation: slideUp 1.2s ease-out; 
+
+            position: relative; 
+
+            overflow: hidden; 
+
+        } 
+
+         
+
+        .game-container::before { 
+
+            content: ''; 
+
+            position: absolute; 
+
+            top: -50%; 
+
+            left: -50%; 
+
+            width: 200%; 
+
+            height: 200%; 
+
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent); 
+
+            animation: shimmer 3s linear infinite; 
+
+            pointer-events: none; 
+
+        } 
+
+         
+
+        .controls { 
+
+            display: flex; 
+
+            justify-content: space-between; 
+
+            align-items: center; 
+
+            margin-bottom: 25px; 
+
+            flex-wrap: wrap; 
+
+            gap: 15px; 
+
+        } 
+
+         
+
+        .sound-toggle, .theme-btn { 
+
+            background: linear-gradient(135deg, #ff6b6b, #feca57); 
+
+            color: white; 
+
+            border: none; 
+
+            padding: 12px 20px; 
+
+            border-radius: 25px; 
+
+            font-weight: 600; 
+
+            cursor: pointer; 
+
+            transition: all 0.3s ease; 
+
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3); 
+
+        } 
+
+         
+
+        .theme-btn { 
+
+            background: linear-gradient(135deg, #667eea, #764ba2); 
+
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3); 
+
+        } 
+
+         
+
+        .sound-toggle:hover, .theme-btn:hover { 
+
+            transform: translateY(-3px); 
+
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4); 
+
+        } 
+
+         
+
+        .theme-btn:hover { 
+
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4); 
+
+        } 
+
+         
+
+        .score-board { 
+
+            display: flex; 
+
+            justify-content: space-around; 
+
+            align-items: center; 
+
+            margin-bottom: 30px; 
+
+            padding: 20px; 
+
+            background: var(--score-bg); 
+
+            border-radius: 20px; 
+
+            color: white; 
+
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3); 
+
+        } 
+
+         
+
+        .score-item { 
+
+            text-align: center; 
+
+            position: relative; 
+
+        } 
+
+         
+
+        .score-value { 
+
+            font-size: 2.5rem; 
+
+            font-weight: 700; 
+
+            display: block; 
+
+            animation: scoreGlow 2s ease-in-out infinite; 
+
+        } 
+
+         
+
+        .score-label { 
+
+            font-size: 1rem; 
+
+            opacity: 0.9; 
+
+            font-weight: 500; 
+
+        } 
+
+         
+
+        .lives { 
+
+            display: flex; 
+
+            gap: 5px; 
+
+            justify-content: center; 
+
+            margin-top: 5px; 
+
+        } 
+
+         
+
+        .heart { 
+
+            font-size: 1.5rem; 
+
+            animation: heartbeat 1.5s ease-in-out infinite; 
+
+        } 
+
+         
+
+        .progress-container { 
+
+            margin-bottom: 30px; 
+
+        } 
+
+         
+
+        .progress-bar { 
+
+            width: 100%; 
+
+            height: 12px; 
+
+            background: linear-gradient(90deg, #e0e0e0, #f0f0f0); 
+
+            border-radius: 6px; 
+
+            overflow: hidden; 
+
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); 
+
+        } 
+
+         
+
+        .progress-fill { 
+
+            height: 100%; 
+
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #4ecdc4); 
+
+            border-radius: 6px; 
+
+            transition: width 0.8s ease; 
+
+            position: relative; 
+
+            overflow: hidden; 
+
+        } 
+
+         
+
+        .progress-fill::after { 
+
+            content: ''; 
+
+            position: absolute; 
+
+            top: 0; 
+
+            left: -100%; 
+
+            width: 100%; 
+
+            height: 100%; 
+
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); 
+
+            animation: progressShine 2s linear infinite; 
+
+        } 
+
+         
+
+        .scenario-card { 
+
+            background: var(--card-bg); 
+
+            border-radius: 20px; 
+
+            padding: 30px; 
+
+            margin-bottom: 25px; 
+
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1); 
+
+            animation: cardFloat 3s ease-in-out infinite; 
+
+            border: 2px solid rgba(255, 255, 255, 0.5); 
+
+            position: relative; 
+
+            overflow: hidden; 
+
+        } 
+
+         
+
+        .scenario-card::before { 
+
+            content: ''; 
+
+            position: absolute; 
+
+            top: 0; 
+
+            left: 0; 
+
+            right: 0; 
+
+            height: 4px; 
+
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4, #feca57); 
+
+            animation: colorSlide 3s linear infinite; 
+
+        } 
+
+         
+
+        .scenario-title { 
+
+            font-family: 'Fredoka One', cursive; 
+
+            font-size: 2rem; 
+
+            color: var(--text-color, #2c3e50); 
+
+            margin-bottom: 15px; 
+
+            display: flex; 
+
+            align-items: center; 
+
+            gap: 15px; 
+
+            animation: titleBounce 2s ease-in-out infinite; 
+
+        } 
+
+         
+
+        .scenario-emoji { 
+
+            font-size: 3rem; 
+
+            animation: emojiSpin 4s linear infinite; 
+
+        } 
+
+         
+
+        .scenario-description { 
+
+            color: var(--text-color, #34495e); 
+
+            font-size: 1.2rem; 
+
+            line-height: 1.7; 
+
+            margin-bottom: 25px; 
+
+            font-weight: 500; 
+
+        } 
+
+         
+
+        .options-grid { 
+
+            display: grid; 
+
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+
+            gap: 20px; 
+
+            margin-top: 25px; 
+
+        } 
+
+         
+
+        .option-btn { 
+
+            background: var(--button-bg); 
+
+            color: white; 
+
+            border: none; 
+
+            padding: 20px 25px; 
+
+            border-radius: 15px; 
+
+            font-size: 1.1rem; 
+
+            font-weight: 600; 
+
+            cursor: pointer; 
+
+            transition: all 0.3s ease; 
+
+            position: relative; 
+
+            overflow: hidden; 
+
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3); 
+
+        } 
+
+         
+
+        .option-btn::before { 
+
+            content: ''; 
+
+            position: absolute; 
+
+            top: 0; 
+
+            left: -100%; 
+
+            width: 100%; 
+
+            height: 100%; 
+
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); 
+
+            transition: left 0.5s ease; 
+
+        } 
+
+         
+
+        .option-btn:hover::before { 
+
+            left: 100%; 
+
+        } 
+
+         
+
+        .option-btn:hover { 
+
+            transform: translateY(-5px) scale(1.02); 
+
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4); 
+
+        } 
+
+         
+
+        .option-btn:active { 
+
+            transform: translateY(-2px) scale(0.98); 
+
+        } 
+
+         
+
+        .option-btn.correct { 
+
+            background: linear-gradient(135deg, #00b894, #00cec9); 
+
+            animation: correctPulse 0.8s ease-out; 
+
+            box-shadow: 0 0 30px rgba(0, 184, 148, 0.6); 
+
+        } 
+
+         
+
+        .option-btn.incorrect { 
+
+            background: linear-gradient(135deg, #e17055, #d63031); 
+
+            animation: incorrectShake 0.8s ease-out; 
+
+            box-shadow: 0 0 30px rgba(225, 112, 85, 0.6); 
+
+        } 
+
+         
+
+        .feedback { 
+
+            margin-top: 25px; 
+
+            padding: 25px; 
+
+            border-radius: 15px; 
+
+            font-weight: 600; 
+
+            text-align: center; 
+
+            animation: feedbackSlide 0.6s ease-out; 
+
+            font-size: 1.1rem; 
+
+            line-height: 1.6; 
+
+        } 
+
+         
+
+        .feedback.correct { 
+
+            background: linear-gradient(135deg, #00b894, #00cec9); 
+
+            color: white; 
+
+            box-shadow: 0 10px 30px rgba(0, 184, 148, 0.3); 
+
+        } 
+
+         
+
+        .feedback.incorrect { 
+
+            background: linear-gradient(135deg, #e17055, #d63031); 
+
+            color: white; 
+
+            box-shadow: 0 10px 30px rgba(225, 112, 85, 0.3); 
+
+        } 
+
+         
+
+        .next-btn { 
+
+            background: linear-gradient(135deg, #ffecd2, #fcb69f); 
+
+            color: #2c3e50; 
+
+            border: none; 
+
+            padding: 18px 35px; 
+
+            border-radius: 30px; 
+
+            font-size: 1.2rem; 
+
+            font-weight: 700; 
+
+            cursor: pointer; 
+
+            margin-top: 20px; 
+
+            transition: all 0.3s ease; 
+
+            box-shadow: 0 8px 20px rgba(252, 182, 159, 0.4); 
+
+            font-family: 'Fredoka One', cursive; 
+
+        } 
+
+         
+
+        .next-btn:hover { 
+
+            transform: scale(1.08) rotate(2deg); 
+
+            box-shadow: 0 12px 30px rgba(252, 182, 159, 0.5); 
+
+        } 
+
+         
+
+        .game-over { 
+
+            text-align: center; 
+
+            padding: 50px; 
+
+            animation: gameOverEntrance 1s ease-out; 
+
+        } 
+
+         
+
+        .final-score { 
+
+            font-family: 'Fredoka One', cursive; 
+
+            font-size: 4rem; 
+
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #feca57); 
+
+            background-clip: text; 
+
+            -webkit-background-clip: text; 
+
+            -webkit-text-fill-color: transparent; 
+
+            margin-bottom: 25px; 
+
+            animation: finalScoreGlow 2s ease-in-out infinite; 
+
+        } 
+
+         
+
+        .restart-btn { 
+
+            background: linear-gradient(135deg, #667eea, #764ba2); 
+
+            color: white; 
+
+            border: none; 
+
+            padding: 20px 50px; 
+
+            border-radius: 30px; 
+
+            font-size: 1.3rem; 
+
+            font-weight: 700; 
+
+            cursor: pointer; 
+
+            transition: all 0.3s ease; 
+
+            font-family: 'Fredoka One', cursive; 
+
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); 
+
+        } 
+
+         
+
+        .restart-btn:hover { 
+
+            transform: scale(1.1) rotate(-2deg); 
+
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5); 
+
+        } 
+
+         
+
+        .power-up { 
+
+            position: absolute; 
+
+            top: 10px; 
+
+            right: 10px; 
+
+            background: linear-gradient(135deg, #feca57, #ff9ff3); 
+
+            color: white; 
+
+            padding: 8px 15px; 
+
+            border-radius: 20px; 
+
+            font-size: 0.9rem; 
+
+            font-weight: 600; 
+
+            animation: powerUpFloat 2s ease-in-out infinite; 
+
+        } 
+
+         
+
+        /* Animations */ 
+
+        @keyframes gradientWave { 
+
+            0%, 100% { background-position: 0% 50%; } 
+
+            50% { background-position: 100% 50%; } 
+
+        } 
+
+         
+
+        @keyframes float { 
+
+            0%, 100% { transform: translateY(0px) rotate(0deg); } 
+
+            50% { transform: translateY(-20px) rotate(180deg); } 
+
+        } 
+
+         
+
+        @keyframes bounceIn { 
+
+            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; } 
+
+            50% { transform: scale(1.1) rotate(5deg); } 
+
+            100% { transform: scale(1) rotate(0deg); opacity: 1; } 
+
+        } 
+
+         
+
+        @keyframes bounce { 
+
+            0%, 100% { transform: translateY(0); } 
+
+            50% { transform: translateY(-10px); } 
+
+        } 
+
+         
+
+        @keyframes pulse { 
+
+            0%, 100% { opacity: 1; } 
+
+            50% { opacity: 0.7; } 
+
+        } 
+
+         
+
+        @keyframes slideUp { 
+
+            from { transform: translateY(50px); opacity: 0; } 
+
+            to { transform: translateY(0); opacity: 1; } 
+
+        } 
+
+         
+
+        @keyframes shimmer { 
+
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); } 
+
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); } 
+
+        } 
+
+         
+
+        @keyframes scoreGlow { 
+
+            0%, 100% { text-shadow: 0 0 10px rgba(255,255,255,0.5); } 
+
+            50% { text-shadow: 0 0 20px rgba(255,255,255,0.8), 0 0 30px rgba(255,255,255,0.6); } 
+
+        } 
+
+         
+
+        @keyframes heartbeat { 
+
+            0%, 100% { transform: scale(1); } 
+
+            50% { transform: scale(1.2); } 
+
+        } 
+
+         
+
+        @keyframes progressShine { 
+
+            0% { left: -100%; } 
+
+            100% { left: 100%; } 
+
+        } 
+
+         
+
+        @keyframes cardFloat { 
+
+            0%, 100% { transform: translateY(0px); } 
+
+            50% { transform: translateY(-5px); } 
+
+        } 
+
+         
+
+        @keyframes colorSlide { 
+
+            0% { background-position: 0% 50%; } 
+
+            100% { background-position: 200% 50%; } 
+
+        } 
+
+         
+
+        @keyframes titleBounce { 
+
+            0%, 100% { transform: translateY(0); } 
+
+            50% { transform: translateY(-3px); } 
+
+        } 
+
+         
+
+        @keyframes emojiSpin { 
+
+            0% { transform: rotate(0deg); } 
+
+            25% { transform: rotate(10deg); } 
+
+            75% { transform: rotate(-10deg); } 
+
+            100% { transform: rotate(0deg); } 
+
+        } 
+
+         
+
+        @keyframes correctPulse { 
+
+            0% { transform: scale(1); } 
+
+            50% { transform: scale(1.1); } 
+
+            100% { transform: scale(1); } 
+
+        } 
+
+         
+
+        @keyframes incorrectShake { 
+
+            0%, 100% { transform: translateX(0); } 
+
+            25% { transform: translateX(-10px); } 
+
+            75% { transform: translateX(10px); } 
+
+        } 
+
+         
+
+        @keyframes feedbackSlide { 
+
+            from { transform: translateY(30px); opacity: 0; } 
+
+            to { transform: translateY(0); opacity: 1; } 
+
+        } 
+
+         
+
+        @keyframes gameOverEntrance { 
+
+            0% { transform: scale(0.5) rotate(-10deg); opacity: 0; } 
+
+            50% { transform: scale(1.1) rotate(5deg); } 
+
+            100% { transform: scale(1) rotate(0deg); opacity: 1; } 
+
+        } 
+
+         
+
+        @keyframes finalScoreGlow { 
+
+            0%, 100% { transform: scale(1); filter: brightness(1); } 
+
+            50% { transform: scale(1.05); filter: brightness(1.2); } 
+
+        } 
+
+         
+
+        @keyframes powerUpFloat { 
+
+            0%, 100% { transform: translateY(0px); } 
+
+            50% { transform: translateY(-5px); } 
+
+        } 
+
+         
+
+        /* Theme Modal Styles */ 
+
+        .theme-modal { 
+
+            display: none; 
+
+            position: fixed; 
+
+            top: 0; 
+
+            left: 0; 
+
+            width: 100%; 
+
+            height: 100%; 
+
+            background: rgba(0, 0, 0, 0.8); 
+
+            backdrop-filter: blur(10px); 
+
+            z-index: 1000; 
+
+            animation: modalFadeIn 0.3s ease-out; 
+
+        } 
+
+         
+
+        .theme-modal-content { 
+
+            position: absolute; 
+
+            top: 50%; 
+
+            left: 50%; 
+
+            transform: translate(-50%, -50%); 
+
+            background: rgba(255, 255, 255, 0.95); 
+
+            border-radius: 25px; 
+
+            padding: 30px; 
+
+            max-width: 600px; 
+
+            width: 90%; 
+
+            max-height: 80vh; 
+
+            overflow-y: auto; 
+
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3); 
+
+        } 
+
+         
+
+        .theme-header { 
+
+            display: flex; 
+
+            justify-content: space-between; 
+
+            align-items: center; 
+
+            margin-bottom: 25px; 
+
+            padding-bottom: 15px; 
+
+            border-bottom: 2px solid #f0f0f0; 
+
+        } 
+
+         
+
+        .theme-header h3 { 
+
+            font-family: 'Fredoka One', cursive; 
+
+            font-size: 1.8rem; 
+
+            color: #667eea; 
+
+            margin: 0; 
+
+        } 
+
+         
+
+        .close-btn { 
+
+            background: #ff6b6b; 
+
+            color: white; 
+
+            border: none; 
+
+            width: 35px; 
+
+            height: 35px; 
+
+            border-radius: 50%; 
+
+            font-size: 1.2rem; 
+
+            cursor: pointer; 
+
+            transition: all 0.3s ease; 
+
+        } 
+
+         
+
+        .close-btn:hover { 
+
+            transform: scale(1.1); 
+
+            background: #e55656; 
+
+        } 
+
+         
+
+        .theme-grid { 
+
+            display: grid; 
+
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+
+            gap: 20px; 
+
+            margin-bottom: 30px; 
+
+        } 
+
+         
+
+        .theme-card { 
+
+            background: white; 
+
+            border-radius: 15px; 
+
+            padding: 15px; 
+
+            text-align: center; 
+
+            cursor: pointer; 
+
+            transition: all 0.3s ease; 
+
+            border: 3px solid transparent; 
+
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); 
+
+        } 
+
+         
+
+        .theme-card:hover { 
+
+            transform: translateY(-5px); 
+
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2); 
+
+        } 
+
+         
+
+        .theme-card.active { 
+
+            border-color: #667eea; 
+
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4); 
+
+        } 
+
+         
+
+        .theme-preview { 
+
+            width: 100%; 
+
+            height: 60px; 
+
+            border-radius: 10px; 
+
+            margin-bottom: 10px; 
+
+            position: relative; 
+
+            overflow: hidden; 
+
+        } 
+
+         
+
+        .cotton-candy-preview { 
+
+            background: linear-gradient(45deg, #ffb3d9, #ffc9e6, #ffe0f2, #f0e6ff); 
+
+            background-size: 400% 400%; 
+
+            animation: gradientWave 2s ease-in-out infinite; 
+
+        } 
+
+         
+
+        .lavender-dreams-preview { 
+
+            background: linear-gradient(45deg, #e6ccff, #f0d9ff, #f7e6ff, #fdf2ff); 
+
+        } 
+
+         
+
+        .mint-fresh-preview { 
+
+            background: linear-gradient(45deg, #ccffe6, #d9fff0, #e6fff7, #f2fffc); 
+
+        } 
+
+         
+
+        .peach-blush-preview { 
+
+            background: linear-gradient(45deg, #ffd9cc, #ffe6d9, #fff2e6, #fff7f0); 
+
+        } 
+
+         
+
+        .sky-blue-preview { 
+
+            background: linear-gradient(45deg, #cce6ff, #d9f0ff, #e6f7ff, #f2fbff); 
+
+        } 
+
+         
+
+        .sunset-coral-preview { 
+
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e, #ffb3b3, #ffd9d9); 
+
+        } 
+
+         
+
+        .midnight-purple-preview { 
+
+            background: linear-gradient(45deg, #2c2c54, #40407a, #706fd3, #a4a4d9); 
+
+        } 
+
+         
+
+        .forest-green-preview { 
+
+            background: linear-gradient(45deg, #2d5016, #4a7c59, #6b9080, #a4c3b2); 
+
+        } 
+
+         
+
+        .rose-gold-preview { 
+
+            background: linear-gradient(45deg, #e8b4b8, #f2c2c6, #f7d1d4, #fce0e2); 
+
+        } 
+
+         
+
+        .dark-galaxy-preview { 
+
+            background: linear-gradient(45deg, #0f0f23, #1a1a2e, #16213e, #0f3460); 
+
+        } 
+
+         
+
+        .dark-neon-preview { 
+
+            background: linear-gradient(45deg, #0a0a0a, #1a0a1a, #2a0a2a, #1a1a3a); 
+
+            position: relative; 
+
+        } 
+
+         
+
+        .dark-neon-preview::after { 
+
+            content: ''; 
+
+            position: absolute; 
+
+            top: 50%; 
+
+            left: 50%; 
+
+            transform: translate(-50%, -50%); 
+
+            width: 20px; 
+
+            height: 20px; 
+
+            background: radial-gradient(circle, #ff00ff, #00ffff); 
+
+            border-radius: 50%; 
+
+            animation: neonPulse 2s ease-in-out infinite; 
+
+        } 
+
+         
+
+        .dark-ocean-preview { 
+
+            background: linear-gradient(45deg, #0c1821, #1e3a5f, #2d5a87, #4a90a4); 
+
+        } 
+
+         
+
+        .dark-ember-preview { 
+
+            background: linear-gradient(45deg, #1a0f0a, #2d1b0e, #4a2c17, #6b3e1a); 
+
+        } 
+
+         
+
+        @keyframes neonPulse { 
+
+            0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); } 
+
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } 
+
+        } 
+
+         
+
+        .theme-card span { 
+
+            font-weight: 600; 
+
+            color: #2c3e50; 
+
+            font-size: 0.9rem; 
+
+        } 
+
+         
+
+        .music-controls { 
+
+            border-top: 2px solid #f0f0f0; 
+
+            padding-top: 20px; 
+
+        } 
+
+         
+
+        .music-controls h4 { 
+
+            font-family: 'Fredoka One', cursive; 
+
+            color: #667eea; 
+
+            margin-bottom: 15px; 
+
+            text-align: center; 
+
+        } 
+
+         
+
+        .music-options { 
+
+            display: grid; 
+
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); 
+
+            gap: 15px; 
+
+        } 
+
+         
+
+        .music-btn { 
+
+            background: linear-gradient(135deg, #667eea, #764ba2); 
+
+            color: white; 
+
+            border: none; 
+
+            padding: 12px 15px; 
+
+            border-radius: 20px; 
+
+            font-weight: 600; 
+
+            cursor: pointer; 
+
+            transition: all 0.3s ease; 
+
+            font-size: 0.9rem; 
+
+        } 
+
+         
+
+        .music-btn:hover { 
+
+            transform: translateY(-2px); 
+
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); 
+
+        } 
+
+         
+
+        .music-btn.active { 
+
+            background: linear-gradient(135deg, #00b894, #00cec9); 
+
+            box-shadow: 0 0 15px rgba(0, 184, 148, 0.5); 
+
+        } 
+
+         
+
+        @keyframes modalFadeIn { 
+
+            from { opacity: 0; } 
+
+            to { opacity: 1; } 
+
+        } 
+
+         
+
+        @media (max-width: 768px) { 
+
+            .title { font-size: 2.5rem; } 
+
+            .options-grid { grid-template-columns: 1fr; } 
+
+            .score-board { flex-direction: column; gap: 15px; } 
+
+            .controls { justify-content: center; } 
+
+        } 
+
+    </style> 
+
+</head> 
+
+<body>
+    <header style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:18px 32px 0 32px;">
+        <h1 style="font-family:'Fredoka One',cursive;font-size:2.2rem;color:#fff;text-shadow:1px 2px 12px #764ba2;">Survival from Death 💀⚡</h1>
+    <button onclick="window.location.href='/home'" style="padding:0.6rem 1.3rem;font-size:1rem;border-radius:8px;border:none;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;cursor:pointer;font-weight:600;box-shadow:0 2px 8px #b2ebf2;">Back to Home</button>
+    </header>
+
+    <!-- Floating background elements --> 
+
+    <div class="bg-element" style="font-size: 4rem;">🌪️</div> 
+
+    <div class="bg-element" style="font-size: 3rem;">⚡</div> 
+
+    <div class="bg-element" style="font-size: 3.5rem;">🔥</div> 
+
+    <div class="bg-element" style="font-size: 4rem;">🌊</div> 
+
+ 
+
+    <div class="container"> 
+
+        <div class="header"> 
+
+            <h1 class="title">Survival from Death 💀⚡</h1> 
+
+            <p class="subtitle">Stay Alive, Stay Smart! 🧠✨</p> 
+
+        </div> 
+
+         
+
+        <div class="game-container"> 
+
+            <div class="controls"> 
+
+                <button class="sound-toggle" id="soundToggle" onclick="game.toggleSound()"> 
+
+                    🔊 Sound ON 
+
+                </button> 
+
+                <button class="theme-btn" id="themeBtn" onclick="game.openThemeSelector()"> 
+
+                    🎨 Themes 
+
+                </button> 
+
+                <div style="color: #667eea; font-weight: 600;">Level Up Your Survival Skills! 🚀</div> 
+
+            </div> 
+
+             
+
+            <!-- Theme Selector Modal --> 
+
+            <div class="theme-modal" id="themeModal"> 
+
+                <div class="theme-modal-content"> 
+
+                    <div class="theme-header"> 
+
+                        <h3>🎨 Choose Your Vibe</h3> 
+
+                        <button class="close-btn" onclick="game.closeThemeSelector()">✕</button> 
+
+                    </div> 
+
+                    <div class="theme-grid"> 
+
+                        <div class="theme-card" data-theme="cotton-candy" onclick="game.setTheme('cotton-candy')"> 
+
+                            <div class="theme-preview cotton-candy-preview"></div> 
+
+                            <span>🍭 Cotton Candy</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="lavender-dreams" onclick="game.setTheme('lavender-dreams')"> 
+
+                            <div class="theme-preview lavender-dreams-preview"></div> 
+
+                            <span>💜 Lavender Dreams</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="mint-fresh" onclick="game.setTheme('mint-fresh')"> 
+
+                            <div class="theme-preview mint-fresh-preview"></div> 
+
+                            <span>🌿 Mint Fresh</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="peach-blush" onclick="game.setTheme('peach-blush')"> 
+
+                            <div class="theme-preview peach-blush-preview"></div> 
+
+                            <span>🍑 Peach Blush</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="sky-blue" onclick="game.setTheme('sky-blue')"> 
+
+                            <div class="theme-preview sky-blue-preview"></div> 
+
+                            <span>☁️ Sky Blue</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="sunset-coral" onclick="game.setTheme('sunset-coral')"> 
+
+                            <div class="theme-preview sunset-coral-preview"></div> 
+
+                            <span>🌅 Sunset Coral</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="midnight-purple" onclick="game.setTheme('midnight-purple')"> 
+
+                            <div class="theme-preview midnight-purple-preview"></div> 
+
+                            <span>🌙 Midnight Purple</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="forest-green" onclick="game.setTheme('forest-green')"> 
+
+                            <div class="theme-preview forest-green-preview"></div> 
+
+                            <span>🌲 Forest Green</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="rose-gold" onclick="game.setTheme('rose-gold')"> 
+
+                            <div class="theme-preview rose-gold-preview"></div> 
+
+                            <span>🌹 Rose Gold</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="dark-galaxy" onclick="game.setTheme('dark-galaxy')"> 
+
+                            <div class="theme-preview dark-galaxy-preview"></div> 
+
+                            <span>🌌 Dark Galaxy</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="dark-neon" onclick="game.setTheme('dark-neon')"> 
+
+                            <div class="theme-preview dark-neon-preview"></div> 
+
+                            <span>⚡ Dark Neon</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="dark-ocean" onclick="game.setTheme('dark-ocean')"> 
+
+                            <div class="theme-preview dark-ocean-preview"></div> 
+
+                            <span>🌊 Dark Ocean</span> 
+
+                        </div> 
+
+                        <div class="theme-card" data-theme="dark-ember" onclick="game.setTheme('dark-ember')"> 
+
+                            <div class="theme-preview dark-ember-preview"></div> 
+
+                            <span>🔥 Dark Ember</span> 
+
+                        </div> 
+
+                    </div> 
+
+                    <div class="music-controls"> 
+
+                        <h4>🎵 Background Music</h4> 
+
+                        <div class="music-options"> 
+
+                            <button class="music-btn active" data-music="happy" onclick="game.setMusic('happy')">😊 Happy</button> 
+
+                            <button class="music-btn" data-music="dreamy" onclick="game.setMusic('dreamy')">✨ Dreamy</button> 
+
+                            <button class="music-btn" data-music="uplifting" onclick="game.setMusic('uplifting')">🚀 Uplifting</button> 
+
+                            <button class="music-btn" data-music="peaceful" onclick="game.setMusic('peaceful')">🕊️ Peaceful</button> 
+
+                            <button class="music-btn" data-music="joyful" onclick="game.setMusic('joyful')">🎉 Joyful</button> 
+
+                        </div> 
+
+                    </div> 
+
+                </div> 
+
+            </div> 
+
+             
+
+            <div class="score-board"> 
+
+                <div class="score-item"> 
+
+                    <span class="score-value" id="score">0</span> 
+
+                    <span class="score-label">Score</span> 
+
+                </div> 
+
+                <div class="score-item"> 
+
+                    <span class="score-value" id="level">1</span> 
+
+                    <span class="score-label">Level</span> 
+
+                </div> 
+
+                <div class="score-item"> 
+
+                    <span class="score-value" id="streak">0</span> 
+
+                    <span class="score-label">Streak 🔥</span> 
+
+                </div> 
+
+                <div class="score-item"> 
+
+                    <span class="score-label">Lives</span> 
+
+                    <div class="lives" id="lives"> 
+
+                        <span class="heart">❤️</span> 
+
+                        <span class="heart">❤️</span> 
+
+                        <span class="heart">❤️</span> 
+
+                    </div> 
+
+                </div> 
+
+            </div> 
+
+             
+
+            <div class="progress-container"> 
+
+                <div class="progress-bar"> 
+
+                    <div class="progress-fill" id="progressFill"></div> 
+
+                </div> 
+
+            </div> 
+
+             
+
+            <div id="gameContent"> 
+
+                <!-- Game content will be inserted here --> 
+
+            </div> 
+
+        </div> 
+
+    </div> 
+
+ 
+
+    <script> 
+
+        class SurvivalFromDeathGame { 
+
+            constructor() { 
+
+                this.score = 0; 
+
+                this.level = 1; 
+
+                this.streak = 0; 
+
+                this.lives = 3; 
+
+                this.currentQuestion = 0; 
+
+                this.gameOver = false; 
+
+                this.soundEnabled = true; 
+
+                this.backgroundMusic = null; 
+
+                this.currentTheme = 'default'; 
+
+                this.currentMusicType = 'happy'; 
+
+                this.musicContext = null; 
+
+                this.musicNodes = []; 
+
+                 
+
+                this.scenarios = [ 
+
+                    { 
+
+                        emoji: "🌪️", 
+
+                        title: "Tornado Alert!", 
+
+                        description: "OMG! A tornado is coming straight for your school! 😱 The sirens are going off and everyone's freaking out. What's your first move to stay alive?", 
+
+                        options: [ 
+
+                            "Run outside to see how big it is! 👀", 
+
+                            "Hide in the bathroom on the lowest floor 🚽", 
+
+                            "Get under my desk and hope for the best 📚", 
+
+                            "Try to drive home really fast 🚗" 
+
+                        ], 
+
+                        correct: 1, 
+
+                        explanation: "YES! 🎉 Bathrooms are perfect tornado shelters - they have strong walls and no windows! Stay low, cover your head, and you'll survive like a boss! 💪", 
+
+                        powerUp: "Tornado Survivor! 🌪️" 
+
+                    }, 
+
+                    { 
+
+                        emoji: "🔥", 
+
+                        title: "House Fire Emergency!", 
+
+                        description: "You wake up and smell smoke! 😨 Your room is getting hot and the smoke alarm is beeping like crazy. Time to escape - but how?", 
+
+                        options: [ 
+
+                            "Jump out the window immediately! 🪟", 
+
+                            "Check if the door is hot before opening it 🚪", 
+
+                            "Hide under the bed until help comes 🛏️", 
+
+                            "Open all windows to let smoke out 💨" 
+
+                        ], 
+
+                        correct: 1, 
+
+                        explanation: "Smart move! 🔥 Always check if doors are hot - if they are, find another way out! If cool, open slowly and crawl low under the smoke. You're a fire safety hero! 🦸‍♀️", 
+
+                        powerUp: "Fire Fighter! 🔥" 
+
+                    }, 
+
+                    { 
+
+                        emoji: "🌊", 
+
+                        title: "Flash Flood Danger!", 
+
+                        description: "It's been raining ALL day and now there's water everywhere! 🌧️ You're walking home and see a flooded street. The water looks shallow... what do you do?", 
+
+                        options: [ 
+
+                            "Wade through - it's just water! 🏊‍♀️", 
+
+                            "Turn around and find another way 🔄", 
+
+                            "Wait for someone else to go first 👥", 
+
+                            "Take off shoes and run across fast 👟" 
+
+                        ], 
+
+                        correct: 1, 
+
+                        explanation: "PERFECT! 🌊 'Turn Around, Don't Drown!' Even 6 inches of moving water can knock you down! You just saved your own life by being smart! 🧠✨", 
+
+                        powerUp: "Flood Master! 🌊" 
+
+                    }, 
+
+                    { 
+
+                        emoji: "⚡", 
+
+                        title: "Lightning Storm!", 
+
+                        description: "You're at the park when dark clouds roll in and you hear thunder! ⛈️ Lightning is getting closer and you need shelter NOW!", 
+
+                        options: [ 
+
+                            "Stand under the biggest tree 🌳", 
+
+                            "Lie flat on the ground 😴", 
+
+                            "Get in a car or building ASAP 🚗", 
+
+                            "Hold up a metal umbrella ☂️" 
+
+                        ], 
+
+                        correct: 2, 
+
+                        explanation: "YES! ⚡ Cars and buildings are the safest places during lightning! Metal actually protects you by conducting electricity around you, not through you! You're lightning-proof! 🛡️", 
+
+                        powerUp: "Lightning Dodger! ⚡" 
+
+                    }, 
+
+                    { 
+
+                        emoji: "🎒", 
+
+                        title: "Emergency Kit Challenge!", 
+
+                        description: "Your family is building a survival kit for emergencies! 🆘 You can only pick ONE thing - what's the most important for staying alive?", 
+
+                        options: [ 
+
+                            "Nintendo Switch for entertainment 🎮", 
+
+                            "Water - 1 gallon per person per day 💧", 
+
+                            "Candy and snacks 🍭", 
+
+                            "Phone chargers and power banks 🔋" 
+
+                        ], 
+
+                        correct: 1, 
+
+                        explanation: "AMAZING! 💧 Water is LIFE! You can survive weeks without food but only days without water. You just made the smartest choice ever! 🏆", 
+
+                        powerUp: "Survival Expert! 🎒" 
+
+                    }, 
+
+                    { 
+
+                        emoji: "📱", 
+
+                        title: "Family Emergency Plan!", 
+
+                        description: "Your family needs a plan for when disasters strike! 👨‍👩‍👧‍👦 What's the MOST important thing to set up?", 
+
+                        options: [ 
+
+                            "Everyone's TikTok passwords 📱", 
+
+                            "A meeting place and emergency contact 📍", 
+
+                            "Who gets the TV remote first 📺", 
+
+                            "Pizza delivery on speed dial 🍕" 
+
+                        ], 
+
+                        correct: 1, 
+
+                        explanation: "BRILLIANT! 📱 Having a meeting place and out-of-state contact person is crucial! When local phones don't work, long-distance usually does! You're a planning pro! 🎯", 
+
+                        powerUp: "Master Planner! 📱" 
+
+                    }, 
+
+                    { 
+
+                        emoji: "🏠", 
+
+                        title: "Earthquake Shake!", 
+
+                        description: "The ground starts shaking during class! 😵 Everything is moving and your teacher is yelling instructions. What do you do RIGHT NOW?", 
+
+                        options: [ 
+
+                            "Run outside as fast as possible! 🏃‍♀️", 
+
+                            "Stand in the doorway 🚪", 
+
+                            "Drop, Cover, and Hold On under desk! 📚", 
+
+                            "Take a selfie - this is crazy! 🤳" 
+
+                        ], 
+
+                        correct: 2, 
+
+                        explanation: "PERFECT! 🏠 Drop, Cover, and Hold On is the golden rule! Get under something strong, protect your head, and hold tight! You just earthquake-proofed yourself! 💪", 
+
+                        powerUp: "Earthquake Hero! 🏠" 
+
+                    }, 
+
+                    { 
+
+                        emoji: "❄️", 
+
+                        title: "Blizzard Prep!", 
+
+                        description: "A massive snowstorm is coming and the power might go out! ⛄ School's cancelled and you're stuck at home. What's your top priority?", 
+
+                        options: [ 
+
+                            "Build the ultimate snowman! ⛄", 
+
+                            "Charge all devices and get backup power! 🔋", 
+
+                            "Make hot chocolate and chill ☕", 
+
+                            "Start a snowball fight with neighbors! ❄️" 
+
+                        ], 
+
+                        correct: 1, 
+
+                        explanation: "SMART! ❄️ Charged devices and backup power keep you connected to emergency info and help! Plus you can still watch Netflix when the power comes back! 📱✨", 
+
+                        powerUp: "Winter Warrior! ❄️" 
+
+                    }, 
+
+                    { 
+
+                        emoji: "🌡️", 
+
+                        title: "Heat Wave Survival!", 
+
+                        description: "It's SO hot outside - like 100°F! 🥵 You're feeling dizzy and super thirsty. Your friend wants to play basketball outside. What do you do?", 
+
+                        options: [ 
+
+                            "Play anyway - just drink water after! 🏀", 
+
+                            "Stay inside with AC and drink lots of water! 🏠", 
+
+                            "Play but take breaks every 5 minutes ⏰", 
+
+                            "Go swimming in the lake instead! 🏊‍♀️" 
+
+                        ], 
+
+                        correct: 1, 
+
+                        explanation: "EXCELLENT! 🌡️ When it's dangerously hot, stay cool inside and hydrate! Heat exhaustion is no joke - you just saved yourself from a trip to the hospital! 🏥💙", 
+
+                        powerUp: "Heat Wave Hero! 🌡️" 
+
+                    }, 
+
+                    { 
+
+                        emoji: "🆘", 
+
+                        title: "Final Boss: Emergency Call!", 
+
+                        description: "You witness a car accident and need to call 911! 🚗💥 The operator asks for your location. What's the MOST helpful information to give?", 
+
+                        options: [ 
+
+                            "Just say 'near the mall' 🏬", 
+
+                            "Give exact address or nearby landmarks 📍", 
+
+                            "Describe what everyone is wearing 👕", 
+
+                            "Tell them your name first 📛" 
+
+                        ], 
+
+                        correct: 1, 
+
+                        explanation: "LEGENDARY! 🆘 Exact location saves lives! Emergency responders need to find you fast. You just became a real-life hero by knowing how to help others! 🦸‍♀️🏆", 
+
+                        powerUp: "Ultimate Survivor! 🏆" 
+
+                    } 
+
+                ]; 
+
+                 
+
+                this.init(); 
+
+            } 
+
+             
+
+            init() { 
+
+                this.startBackgroundMusic(); 
+
+                this.updateDisplay(); 
+
+                this.showQuestion(); 
+
+                this.playSound('start'); 
+
+            } 
+
+             
+
+            startBackgroundMusic() { 
+
+                if (!this.soundEnabled) return; 
+
+                 
+
+                this.musicContext = new (window.AudioContext || window.webkitAudioContext)(); 
+
+                this.createBinauralMusic(this.currentMusicType); 
+
+            } 
+
+             
+
+            createBinauralMusic(type) { 
+
+                if (!this.musicContext || !this.soundEnabled) return; 
+
+                 
+
+                // Stop existing music 
+
+                this.stopMusic(); 
+
+                 
+
+                const musicTypes = { 
+
+                    happy: { 
+
+                        leftFreq: 40, 
+
+                        rightFreq: 45, 
+
+                        carrierFreq: 528, 
+
+                        volume: 0.06, 
+
+                        melody: [523, 587, 659, 698, 784, 880], 
+
+                        chords: [[261, 329, 392], [293, 369, 440], [329, 415, 523]] 
+
+                    }, 
+
+                    dreamy: { 
+
+                        leftFreq: 8, 
+
+                        rightFreq: 12, 
+
+                        carrierFreq: 432, 
+
+                        volume: 0.05, 
+
+                        melody: [261, 329, 392, 523, 659], 
+
+                        chords: [[174, 220, 261], [196, 247, 293], [220, 277, 329]] 
+
+                    }, 
+
+                    uplifting: { 
+
+                        leftFreq: 15, 
+
+                        rightFreq: 20, 
+
+                        carrierFreq: 639, 
+
+                        volume: 0.07, 
+
+                        melody: [440, 554, 659, 880, 1109], 
+
+                        chords: [[329, 415, 523], [369, 466, 587], [415, 523, 659]] 
+
+                    }, 
+
+                    peaceful: { 
+
+                        leftFreq: 6, 
+
+                        rightFreq: 10, 
+
+                        carrierFreq: 174, 
+
+                        volume: 0.04, 
+
+                        melody: [174, 285, 396, 417, 528], 
+
+                        chords: [[130, 164, 196], [146, 185, 220], [164, 207, 247]] 
+
+                    }, 
+
+                    joyful: { 
+
+                        leftFreq: 25, 
+
+                        rightFreq: 30, 
+
+                        carrierFreq: 741, 
+
+                        volume: 0.06, 
+
+                        melody: [523, 659, 784, 1047, 1319], 
+
+                        chords: [[392, 494, 622], [440, 554, 698], [494, 622, 784]] 
+
+                    } 
+
+                }; 
+
+                 
+
+                const config = musicTypes[type]; 
+
+                 
+
+                // Create main binaural layer 
+
+                this.createBinauralLayer(config); 
+
+                 
+
+                // Create ambient pad layer 
+
+                this.createAmbientLayer(config); 
+
+                 
+
+                // Create melody layer 
+
+                this.createMelodyLayer(config); 
+
+                 
+
+                // Create chord progression layer 
+
+                this.createChordLayer(config); 
+
+                 
+
+                // Create rhythmic pulse layer 
+
+                this.createRhythmLayer(config); 
+
+            } 
+
+             
+
+            createBinauralLayer(config) { 
+
+                const leftOsc = this.musicContext.createOscillator(); 
+
+                const rightOsc = this.musicContext.createOscillator(); 
+
+                const leftGain = this.musicContext.createGain(); 
+
+                const rightGain = this.musicContext.createGain(); 
+
+                const merger = this.musicContext.createChannelMerger(2); 
+
+                 
+
+                leftOsc.frequency.setValueAtTime(config.carrierFreq, this.musicContext.currentTime); 
+
+                rightOsc.frequency.setValueAtTime(config.carrierFreq + (config.rightFreq - config.leftFreq), this.musicContext.currentTime); 
+
+                 
+
+                leftGain.gain.setValueAtTime(config.volume * 0.4, this.musicContext.currentTime); 
+
+                rightGain.gain.setValueAtTime(config.volume * 0.4, this.musicContext.currentTime); 
+
+                 
+
+                leftOsc.connect(leftGain); 
+
+                rightOsc.connect(rightGain); 
+
+                leftGain.connect(merger, 0, 0); 
+
+                rightGain.connect(merger, 0, 1); 
+
+                merger.connect(this.musicContext.destination); 
+
+                 
+
+                leftOsc.start(); 
+
+                rightOsc.start(); 
+
+                 
+
+                this.musicNodes.push(leftOsc, rightOsc, leftGain, rightGain); 
+
+            } 
+
+             
+
+            createAmbientLayer(config) { 
+
+                const ambientOsc = this.musicContext.createOscillator(); 
+
+                const ambientGain = this.musicContext.createGain(); 
+
+                const ambientFilter = this.musicContext.createBiquadFilter(); 
+
+                const reverb = this.musicContext.createConvolver(); 
+
+                 
+
+                ambientOsc.type = 'triangle'; 
+
+                ambientOsc.frequency.setValueAtTime(config.carrierFreq * 0.25, this.musicContext.currentTime); 
+
+                ambientFilter.type = 'lowpass'; 
+
+                ambientFilter.frequency.setValueAtTime(1200, this.musicContext.currentTime); 
+
+                ambientGain.gain.setValueAtTime(config.volume * 0.3, this.musicContext.currentTime); 
+
+                 
+
+                // Create simple reverb impulse 
+
+                const impulseLength = this.musicContext.sampleRate * 2; 
+
+                const impulse = this.musicContext.createBuffer(2, impulseLength, this.musicContext.sampleRate); 
+
+                for (let channel = 0; channel < 2; channel++) { 
+
+                    const channelData = impulse.getChannelData(channel); 
+
+                    for (let i = 0; i < impulseLength; i++) { 
+
+                        channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / impulseLength, 2); 
+
+                    } 
+
+                } 
+
+                reverb.buffer = impulse; 
+
+                 
+
+                ambientOsc.connect(ambientFilter); 
+
+                ambientFilter.connect(ambientGain); 
+
+                ambientGain.connect(reverb); 
+
+                reverb.connect(this.musicContext.destination); 
+
+                 
+
+                ambientOsc.start(); 
+
+                this.musicNodes.push(ambientOsc, ambientGain, ambientFilter); 
+
+            } 
+
+             
+
+            createMelodyLayer(config) { 
+
+                const melodyGain = this.musicContext.createGain(); 
+
+                melodyGain.gain.setValueAtTime(config.volume * 0.25, this.musicContext.currentTime); 
+
+                melodyGain.connect(this.musicContext.destination); 
+
+                 
+
+                this.musicNodes.push(melodyGain); 
+
+                this.playMelodySequence(config.melody, melodyGain); 
+
+            } 
+
+             
+
+            createChordLayer(config) { 
+
+                if (!config.chords) return; 
+
+                 
+
+                const chordGain = this.musicContext.createGain(); 
+
+                chordGain.gain.setValueAtTime(config.volume * 0.15, this.musicContext.currentTime); 
+
+                chordGain.connect(this.musicContext.destination); 
+
+                 
+
+                this.musicNodes.push(chordGain); 
+
+                this.playChordProgression(config.chords, chordGain); 
+
+            } 
+
+             
+
+            createRhythmLayer(config) { 
+
+                const rhythmGain = this.musicContext.createGain(); 
+
+                rhythmGain.gain.setValueAtTime(config.volume * 0.1, this.musicContext.currentTime); 
+
+                rhythmGain.connect(this.musicContext.destination); 
+
+                 
+
+                this.musicNodes.push(rhythmGain); 
+
+                this.playRhythmicPulse(config.carrierFreq * 2, rhythmGain); 
+
+            } 
+
+             
+
+            playMelodySequence(melody, gainNode) { 
+
+                if (!melody || !this.soundEnabled || !this.musicContext) return; 
+
+                 
+
+                let noteIndex = 0; 
+
+                const playNote = () => { 
+
+                    if (!this.soundEnabled || !this.musicContext) return; 
+
+                     
+
+                    const osc = this.musicContext.createOscillator(); 
+
+                    const noteGain = this.musicContext.createGain(); 
+
+                    const filter = this.musicContext.createBiquadFilter(); 
+
+                     
+
+                    osc.type = 'sine'; 
+
+                    osc.frequency.setValueAtTime(melody[noteIndex], this.musicContext.currentTime); 
+
+                     
+
+                    filter.type = 'lowpass'; 
+
+                    filter.frequency.setValueAtTime(2000, this.musicContext.currentTime); 
+
+                    filter.Q.setValueAtTime(1, this.musicContext.currentTime); 
+
+                     
+
+                    noteGain.gain.setValueAtTime(0, this.musicContext.currentTime); 
+
+                    noteGain.gain.linearRampToValueAtTime(0.15, this.musicContext.currentTime + 0.1); 
+
+                    noteGain.gain.exponentialRampToValueAtTime(0.01, this.musicContext.currentTime + 3); 
+
+                     
+
+                    osc.connect(filter); 
+
+                    filter.connect(noteGain); 
+
+                    noteGain.connect(gainNode); 
+
+                     
+
+                    osc.start(); 
+
+                    osc.stop(this.musicContext.currentTime + 3); 
+
+                     
+
+                    noteIndex = (noteIndex + 1) % melody.length; 
+
+                    setTimeout(playNote, 4000 + Math.random() * 3000); 
+
+                }; 
+
+                 
+
+                setTimeout(playNote, 2000); 
+
+            } 
+
+             
+
+            playChordProgression(chords, gainNode) { 
+
+                if (!chords || !this.soundEnabled || !this.musicContext) return; 
+
+                 
+
+                let chordIndex = 0; 
+
+                const playChord = () => { 
+
+                    if (!this.soundEnabled || !this.musicContext) return; 
+
+                     
+
+                    const chord = chords[chordIndex]; 
+
+                    const chordOscs = []; 
+
+                     
+
+                    chord.forEach((freq, i) => { 
+
+                        const osc = this.musicContext.createOscillator(); 
+
+                        const noteGain = this.musicContext.createGain(); 
+
+                         
+
+                        osc.type = 'sawtooth'; 
+
+                        osc.frequency.setValueAtTime(freq, this.musicContext.currentTime); 
+
+                         
+
+                        noteGain.gain.setValueAtTime(0, this.musicContext.currentTime); 
+
+                        noteGain.gain.linearRampToValueAtTime(0.08, this.musicContext.currentTime + 0.5); 
+
+                        noteGain.gain.exponentialRampToValueAtTime(0.01, this.musicContext.currentTime + 8); 
+
+                         
+
+                        osc.connect(noteGain); 
+
+                        noteGain.connect(gainNode); 
+
+                         
+
+                        osc.start(); 
+
+                        osc.stop(this.musicContext.currentTime + 8); 
+
+                         
+
+                        chordOscs.push(osc); 
+
+                    }); 
+
+                     
+
+                    chordIndex = (chordIndex + 1) % chords.length; 
+
+                    setTimeout(playChord, 8000 + Math.random() * 2000); 
+
+                }; 
+
+                 
+
+                setTimeout(playChord, 1000); 
+
+            } 
+
+             
+
+            playRhythmicPulse(baseFreq, gainNode) { 
+
+                if (!this.soundEnabled || !this.musicContext) return; 
+
+                 
+
+                const createPulse = () => { 
+
+                    if (!this.soundEnabled || !this.musicContext) return; 
+
+                     
+
+                    const osc = this.musicContext.createOscillator(); 
+
+                    const pulseGain = this.musicContext.createGain(); 
+
+                     
+
+                    osc.type = 'square'; 
+
+                    osc.frequency.setValueAtTime(baseFreq * 0.5, this.musicContext.currentTime); 
+
+                     
+
+                    pulseGain.gain.setValueAtTime(0, this.musicContext.currentTime); 
+
+                    pulseGain.gain.linearRampToValueAtTime(0.05, this.musicContext.currentTime + 0.01); 
+
+                    pulseGain.gain.exponentialRampToValueAtTime(0.001, this.musicContext.currentTime + 0.1); 
+
+                     
+
+                    osc.connect(pulseGain); 
+
+                    pulseGain.connect(gainNode); 
+
+                     
+
+                    osc.start(); 
+
+                    osc.stop(this.musicContext.currentTime + 0.1); 
+
+                     
+
+                    setTimeout(createPulse, 2000 + Math.random() * 1000); 
+
+                }; 
+
+                 
+
+                setTimeout(createPulse, 5000); 
+
+            } 
+
+             
+
+            addMusicModulation(leftOsc, rightOsc, ambientOsc) { 
+
+                const modulate = () => { 
+
+                    if (!this.soundEnabled || !this.musicContext) return; 
+
+                     
+
+                    const time = this.musicContext.currentTime; 
+
+                    const variation = Math.sin(time * 0.1) * 2; 
+
+                     
+
+                    leftOsc.frequency.setValueAtTime(leftOsc.frequency.value + variation, time); 
+
+                    rightOsc.frequency.setValueAtTime(rightOsc.frequency.value + variation, time); 
+
+                    ambientOsc.frequency.setValueAtTime(ambientOsc.frequency.value + variation * 0.5, time); 
+
+                     
+
+                    setTimeout(modulate, 100); 
+
+                }; 
+
+                 
+
+                modulate(); 
+
+            } 
+
+             
+
+            stopMusic() { 
+
+                this.musicNodes.forEach(node => { 
+
+                    try { 
+
+                        if (node.stop) node.stop(); 
+
+                        if (node.disconnect) node.disconnect(); 
+
+                    } catch (e) {} 
+
+                }); 
+
+                this.musicNodes = []; 
+
+            } 
+
+             
+
+            toggleSound() { 
+
+                this.soundEnabled = !this.soundEnabled; 
+
+                const button = document.getElementById('soundToggle'); 
+
+                button.textContent = this.soundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF'; 
+
+                 
+
+                if (this.soundEnabled) { 
+
+                    this.startBackgroundMusic(); 
+
+                } else { 
+
+                    this.stopMusic(); 
+
+                } 
+
+            } 
+
+             
+
+            openThemeSelector() { 
+
+                document.getElementById('themeModal').style.display = 'block'; 
+
+                // Update active states 
+
+                document.querySelectorAll('.theme-card').forEach(card => { 
+
+                    card.classList.remove('active'); 
+
+                    if (card.dataset.theme === this.currentTheme) { 
+
+                        card.classList.add('active'); 
+
+                    } 
+
+                }); 
+
+                document.querySelectorAll('.music-btn').forEach(btn => { 
+
+                    btn.classList.remove('active'); 
+
+                    if (btn.dataset.music === this.currentMusicType) { 
+
+                        btn.classList.add('active'); 
+
+                    } 
+
+                }); 
+
+            } 
+
+             
+
+            closeThemeSelector() { 
+
+                document.getElementById('themeModal').style.display = 'none'; 
+
+            } 
+
+             
+
+            setTheme(theme) { 
+
+                // Remove existing theme classes 
+
+                document.body.className = document.body.className.replace(/\w+-theme/g, ''); 
+
+                 
+
+                // Add new theme class 
+
+                if (theme !== 'default') { 
+
+                    document.body.classList.add(theme + '-theme'); 
+
+                } 
+
+                 
+
+                this.currentTheme = theme; 
+
+                 
+
+                // Update active state 
+
+                document.querySelectorAll('.theme-card').forEach(card => { 
+
+                    card.classList.remove('active'); 
+
+                    if (card.dataset.theme === theme) { 
+
+                        card.classList.add('active'); 
+
+                    } 
+
+                }); 
+
+                 
+
+                // Play theme change sound 
+
+                this.playSound('correct'); 
+
+            } 
+
+             
+
+            setMusic(musicType) { 
+
+                this.currentMusicType = musicType; 
+
+                 
+
+                if (this.soundEnabled) { 
+
+                    this.createBinauralMusic(musicType); 
+
+                } 
+
+                 
+
+                // Update active state 
+
+                document.querySelectorAll('.music-btn').forEach(btn => { 
+
+                    btn.classList.remove('active'); 
+
+                    if (btn.dataset.music === musicType) { 
+
+                        btn.classList.add('active'); 
+
+                    } 
+
+                }); 
+
+                 
+
+                // Play selection sound 
+
+                this.playSound('correct'); 
+
+            } 
+
+             
+
+            updateDisplay() { 
+
+                document.getElementById('score').textContent = this.score; 
+
+                document.getElementById('level').textContent = this.level; 
+
+                document.getElementById('streak').textContent = this.streak; 
+
+                 
+
+                // Update lives display 
+
+                const livesContainer = document.getElementById('lives'); 
+
+                livesContainer.innerHTML = ''; 
+
+                for (let i = 0; i < this.lives; i++) { 
+
+                    livesContainer.innerHTML += '<span class="heart">❤️</span>'; 
+
+                } 
+
+                for (let i = this.lives; i < 3; i++) { 
+
+                    livesContainer.innerHTML += '<span class="heart" style="opacity: 0.3;">💔</span>'; 
+
+                } 
+
+                 
+
+                const progress = (this.currentQuestion / this.scenarios.length) * 100; 
+
+                document.getElementById('progressFill').style.width = progress + '%'; 
+
+            } 
+
+             
+
+            showQuestion() { 
+
+                if (this.currentQuestion >= this.scenarios.length) { 
+
+                    this.endGame(); 
+
+                    return; 
+
+                } 
+
+                 
+
+                if (this.lives <= 0) { 
+
+                    this.endGame(); 
+
+                    return; 
+
+                } 
+
+                 
+
+                const scenario = this.scenarios[this.currentQuestion]; 
+
+                const gameContent = document.getElementById('gameContent'); 
+
+                 
+
+                gameContent.innerHTML = ` 
+
+                    <div class="scenario-card"> 
+
+                        <div class="power-up">Challenge ${this.currentQuestion + 1}/10 ⚡</div> 
+
+                        <h2 class="scenario-title"> 
+
+                            <span class="scenario-emoji">${scenario.emoji}</span> 
+
+                            ${scenario.title} 
+
+                        </h2> 
+
+                        <p class="scenario-description">${scenario.description}</p> 
+
+                        <div class="options-grid"> 
+
+                            ${scenario.options.map((option, index) =>  
+
+                                `<button class="option-btn" onclick="game.selectAnswer(${index})">${option}</button>` 
+
+                            ).join('')} 
+
+                        </div> 
+
+                    </div> 
+
+                `; 
+
+            } 
+
+             
+
+            selectAnswer(selectedIndex) { 
+
+                const scenario = this.scenarios[this.currentQuestion]; 
+
+                const buttons = document.querySelectorAll('.option-btn'); 
+
+                const gameContent = document.getElementById('gameContent'); 
+
+                 
+
+                // Disable all buttons 
+
+                buttons.forEach(btn => btn.disabled = true); 
+
+                 
+
+                // Show correct/incorrect styling 
+
+                buttons[selectedIndex].classList.add(selectedIndex === scenario.correct ? 'correct' : 'incorrect'); 
+
+                if (selectedIndex !== scenario.correct) { 
+
+                    buttons[scenario.correct].classList.add('correct'); 
+
+                } 
+
+                 
+
+                // Update score, streak, and lives 
+
+                if (selectedIndex === scenario.correct) { 
+
+                    this.score += 150 + (this.streak * 25); 
+
+                    this.streak++; 
+
+                    this.playSound('correct'); 
+
+                     
+
+                    // Level up every 2 correct answers 
+
+                    if (this.streak > 0 && this.streak % 2 === 0) { 
+
+                        this.level++; 
+
+                        this.playSound('levelup'); 
+
+                    } 
+
+                } else { 
+
+                    this.lives--; 
+
+                    this.streak = 0; 
+
+                    this.playSound('incorrect'); 
+
+                } 
+
+                 
+
+                // Show feedback 
+
+                const feedbackClass = selectedIndex === scenario.correct ? 'correct' : 'incorrect'; 
+
+                const powerUpText = selectedIndex === scenario.correct ? `<div style="margin: 15px 0; font-size: 1.3rem; font-weight: 700;">🎉 ${scenario.powerUp} 🎉</div>` : ''; 
+
+                 
+
+                const feedbackHTML = ` 
+
+                    <div class="feedback ${feedbackClass}"> 
+
+                        ${powerUpText} 
+
+                        ${scenario.explanation} 
+
+                        <br><br> 
+
+                        <button class="next-btn" onclick="game.nextQuestion()"> 
+
+                            ${this.currentQuestion === this.scenarios.length - 1 ? 'See Final Results! 🏆' : 'Next Challenge! 🚀'} 
+
+                        </button> 
+
+                    </div> 
+
+                `; 
+
+                 
+
+                gameContent.querySelector('.scenario-card').insertAdjacentHTML('beforeend', feedbackHTML); 
+
+                this.updateDisplay(); 
+
+            } 
+
+             
+
+            nextQuestion() { 
+
+                this.currentQuestion++; 
+
+                this.showQuestion(); 
+
+            } 
+
+             
+
+            endGame() { 
+
+                const gameContent = document.getElementById('gameContent'); 
+
+                let message = ""; 
+
+                let emoji = ""; 
+
+                let title = ""; 
+
+                 
+
+                if (this.lives <= 0) { 
+
+                    title = "Game Over! 💀"; 
+
+                    message = "Don't worry! Every hero fails before they succeed! 💪"; 
+
+                    emoji = "💀"; 
+
+                } else if (this.score >= 1200) { 
+
+                    title = "LEGENDARY SURVIVOR! 🏆"; 
+
+                    message = "You're basically invincible! Nothing can stop you now! 🦸‍♀️"; 
+
+                    emoji = "🏆"; 
+
+                } else if (this.score >= 900) { 
+
+                    title = "DISASTER MASTER! 🌟"; 
+
+                    message = "You've got mad survival skills! Ready for anything! 💪"; 
+
+                    emoji = "🌟"; 
+
+                } else if (this.score >= 600) { 
+
+                    title = "SAFETY SUPERSTAR! ⭐"; 
+
+                    message = "You're getting really good at this survival thing! 🔥"; 
+
+                    emoji = "⭐"; 
+
+                } else { 
+
+                    title = "FUTURE SURVIVOR! 🌱"; 
+
+                    message = "You're learning fast! Keep practicing to level up! 📚"; 
+
+                    emoji = "🌱"; 
+
+                } 
+
+                 
+
+                gameContent.innerHTML = ` 
+
+                    <div class="game-over"> 
+
+                        <div style="font-size: 5rem; margin-bottom: 25px; animation: bounce 2s infinite;">${emoji}</div> 
+
+                        <h2 style="font-family: 'Fredoka One', cursive; color: #667eea; margin-bottom: 20px; font-size: 2.5rem;">${title}</h2> 
+
+                        <div class="final-score">${this.score}</div> 
+
+                        <p style="color: #666; margin-bottom: 20px; font-size: 1.3rem; font-weight: 600;"> 
+
+                            ${message} 
+
+                        </p> 
+
+                        <p style="color: #888; margin-bottom: 35px; font-size: 1.1rem;"> 
+
+                            You survived ${this.currentQuestion} challenges and reached Level ${this.level}!<br> 
+
+                            Lives remaining: ${this.lives}/3 ❤️ 
+
+                        </p> 
+
+                        <button class="restart-btn" onclick="location.reload()"> 
+
+                            Play Again! 🎮 
+
+                        </button> 
+
+                        <div style="margin-top: 30px; padding: 20px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 15px; color: white;"> 
+
+                            <h3 style="margin-bottom: 10px;">🎓 What You Learned:</h3> 
+
+                            <p style="font-size: 1rem; line-height: 1.6;"> 
+
+                                Emergency preparedness saves lives! Share these survival tips with friends and family.  
+
+                                Knowledge is your superpower! 💪✨ 
+
+                            </p> 
+
+                        </div> 
+
+                    </div> 
+
+                `; 
+
+                 
+
+                this.playSound('gameover'); 
+
+            } 
+
+             
+
+            playSound(type) { 
+
+                if (!this.soundEnabled) return; 
+
+                 
+
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)(); 
+
+                 
+
+                const sounds = { 
+
+                    start: { freq: 523, duration: 0.5, type: 'sine' }, 
+
+                    correct: { freq: 784, duration: 0.6, type: 'sine' }, 
+
+                    incorrect: { freq: 196, duration: 0.8, type: 'sawtooth' }, 
+
+                    levelup: { freq: 1047, duration: 1.0, type: 'sine' }, 
+
+                    gameover: { freq: 262, duration: 1.2, type: 'triangle' } 
+
+                }; 
+
+                 
+
+                const sound = sounds[type]; 
+
+                if (!sound) return; 
+
+                 
+
+                const oscillator = audioContext.createOscillator(); 
+
+                const gainNode = audioContext.createGain(); 
+
+                 
+
+                oscillator.connect(gainNode); 
+
+                gainNode.connect(audioContext.destination); 
+
+                 
+
+                oscillator.frequency.setValueAtTime(sound.freq, audioContext.currentTime); 
+
+                oscillator.type = sound.type; 
+
+                 
+
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime); 
+
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + sound.duration); 
+
+                 
+
+                // Add some fun effects for correct answers 
+
+                if (type === 'correct') { 
+
+                    oscillator.frequency.exponentialRampToValueAtTime(sound.freq * 1.5, audioContext.currentTime + 0.3); 
+
+                } else if (type === 'levelup') { 
+
+                    oscillator.frequency.setValueAtTime(sound.freq, audioContext.currentTime); 
+
+                    oscillator.frequency.setValueAtTime(sound.freq * 1.25, audioContext.currentTime + 0.2); 
+
+                    oscillator.frequency.setValueAtTime(sound.freq * 1.5, audioContext.currentTime + 0.4); 
+
+                    oscillator.frequency.setValueAtTime(sound.freq * 2, audioContext.currentTime + 0.6); 
+
+                } 
+
+                 
+
+                oscillator.start(audioContext.currentTime); 
+
+                oscillator.stop(audioContext.currentTime + sound.duration); 
+
+            } 
+
+        } 
+
+         
+
+        // Start the game 
+
+        const game = new SurvivalFromDeathGame(); 
+
+    </script> 
+
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97f7249c04473a18',t:'MTc1NzkyOTAyMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body> 
+
+</html> 

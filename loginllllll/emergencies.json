@@ -1,0 +1,53 @@
+{
+  "events": [
+    {
+      "id": 6,
+      "type": "Cracks in Building",
+      "description": "sjbfouhvpewjspez",
+      "reporter": "liki",
+      "location": "1st Main Road, Manche Gowdana Koppalu, Mysuru, Mysuru taluk, Mysuru District, Karnataka, 570017, India",
+      "timestamp": 1768060385640
+    },
+    {
+      "id": 5,
+      "type": "Flooding",
+      "description": "",
+      "reporter": null,
+      "location": "Adichunchanagiri Institute of Technology, AIT College Road, Jyothi Nagar, Bikanahalli, Chikkamagaluru taluku, Chikkamagaluru, Karnataka, 577101, India",
+      "timestamp": 1764152001359
+    },
+    {
+      "id": 4,
+      "type": "Flooding",
+      "description": "",
+      "reporter": null,
+      "location": "Adichunchanagiri Institute of Technology, AIT College Road, Jyothi Nagar, Bikanahalli, Chikkamagaluru taluku, Chikkamagaluru, Karnataka, 577101, India",
+      "timestamp": 1764136480833
+    },
+    {
+      "id": 3,
+      "type": "Flooding",
+      "description": "",
+      "reporter": null,
+      "location": "Adichunchanagiri Institute of Technology, AIT College Road, Jyothi Nagar, Bikanahalli, Chikkamagaluru taluku, Chikkamagaluru, Karnataka, 577101, India",
+      "timestamp": 1763437657936
+    },
+    {
+      "id": 2,
+      "type": "Fire",
+      "description": "oiugyrxchijokp",
+      "reporter": "liki",
+      "location": "Adichunchanagiri Institute of Technology, AIT College Road, Jyothi Nagar, Bikanahalli, Chikkamagaluru taluku, Chikkamagaluru, Karnataka, 577101, India",
+      "timestamp": 1763096111132
+    },
+    {
+      "id": 1,
+      "type": "Flooding",
+      "description": "",
+      "reporter": null,
+      "location": "Adichunchanagiri Institute of Technology, AIT College Road, Jyothi Nagar, Bikanahalli, Chikkamagaluru taluku, Chikkamagaluru, Karnataka, 577101, India",
+      "timestamp": 1763053957320
+    }
+  ],
+  "lastId": 6
+}

@@ -1,0 +1,5 @@
+{
+  "appId": "com.yourcompany.disastershero",
+  "appName": "DisasterShero",
+  "webDir": "npx cap add androidnpx cap copynpx cap open android"
+}

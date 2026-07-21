@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Prep Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+            overflow: hidden;
+            padding: 0 12px 18px 12px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .game-area {
+            padding: 18px 0;
+        }
+
+        .scenario-card {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .scenario-card h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        .scenario-card p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .character {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .character-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .character-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        .supplies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .supply-item {
+            background: white;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .supply-item:hover {
+            transform: translateY(-5px);
+            border-color: #74b9ff;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .supply-item.selected {
+            border-color: #00b894;
+            background: #d1f2eb;
+            transform: translateY(-5px);
+        }
+
+        .supply-item.wrong {
+            border-color: #e17055;
+            background: #ffeaa7;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .supply-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .supply-name {
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 5px;
+        }
+
+        .supply-description {
+            font-size: 0.9rem;
+            color: #636e72;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,184,148,0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(116,185,255,0.3);
+        }
+
+        .score-board {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .feedback {
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .feedback.success {
+            background: #d1f2eb;
+            color: #00b894;
+            border: 2px solid #00b894;
+        }
+
+        .feedback.error {
+            background: #ffeaa7;
+            color: #e17055;
+            border: 2px solid #e17055;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @media (max-width: 768px) {
+            .supplies-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🚨 Disaster Prep Game</h1>
+            <p>Help our emergency responder choose the right supplies for each disaster!</p>
+        </div>
+
+        <div class="game-area">
+            <div class="score-board">
+                <h3>Score: <span id="score">0</span> / <span id="total">0</span></h3>
+                <p>Level: <span id="level">1</span></p>
+            </div>
+
+            <div class="scenario-card" id="scenario">
+                <h2 id="disaster-type">🌪️ Tornado Warning</h2>
+                <p id="disaster-description">A tornado has been spotted in your area. You need to take shelter immediately and prepare for potential damage.</p>
+            </div>
+
+            <div class="character">
+                <div class="character-icon">👨‍🚒</div>
+                <div class="character-name">Emergency Responder Mike</div>
+                <p>"Help me select the right emergency supplies for this disaster!"</p>
+            </div>
+
+            <div class="supplies-grid" id="supplies-grid">
+                <!-- Supply items will be generated here -->
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" id="check-btn" onclick="checkAnswers()">Check My Selection</button>
+                <button class="btn btn-secondary" id="next-btn" onclick="nextLevel()" style="display: none;">Next Disaster</button>
+            </div>
+
+            <div id="feedback" class="feedback" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 0;
+        let score = 0;
+        let totalQuestions = 0;
+        let selectedItems = [];
+
+        const disasters = [
+            {
+                type: "🌪️ Tornado Warning",
+                description: "A tornado has been spotted in your area. You need to take shelter immediately and prepare for potential damage.",
+                correctItems: ["flashlight", "battery-radio", "first-aid", "water", "helmet"],
+                wrongItems: ["sunscreen", "beach-ball", "ice-cream"]
+            },
+            {
+                type: "🔥 Wildfire Emergency",
+                description: "A wildfire is approaching your neighborhood. You may need to evacuate quickly.",
+                correctItems: ["n95-mask", "water", "first-aid", "flashlight", "important-docs"],
+                wrongItems: ["umbrella", "snow-boots", "fishing-rod"]
+            },
+            {
+                type: "🌊 Flood Warning",
+                description: "Heavy rains have caused flooding in your area. Water levels are rising rapidly. Move to higher ground and avoid electrical appliances.",
+                correctItems: ["life-jacket", "waterproof-bag", "rope", "flashlight", "whistle", "water"],
+                wrongItems: ["hair-dryer", "toaster", "electric-fan", "beach-ball"]
+            },
+            {
+                type: "🌏 Earthquake Alert",
+                description: "An earthquake has struck. Drop, cover, and hold on. Be prepared for aftershocks and possible evacuation.",
+                correctItems: ["helmet", "first-aid", "water", "flashlight", "important-docs"],
+                wrongItems: ["umbrella", "ice-cream", "beach-ball"]
+            },
+            {
+                type: "☀️ Heat Waves Warning",
+                description: "Extreme heat is affecting your area. Stay hydrated, avoid direct sunlight, and keep cool.",
+                correctItems: ["water", "sunscreen", "first-aid", "battery-radio"],
+                wrongItems: ["warm-blanket", "candles", "microwave"]
+            },
+            {
+                type: "🌀 Cyclone Alert",
+                description: "A cyclone is approaching. Secure your home, prepare emergency supplies, and stay informed.",
+                correctItems: ["flashlight", "battery-radio", "waterproof-bag", "first-aid", "important-docs"],
+                wrongItems: ["beach-ball", "ice-cream", "swimsuit"]
+            },
+            {
+                type: "❄️ Blizzard Alert",
+                description: "A severe blizzard is expected with heavy snow and freezing temperatures.",
+                correctItems: ["warm-blanket", "candles", "matches", "canned-food", "water"],
+                wrongItems: ["swimsuit", "sandals", "ice-cream"]
+            },
+            {
+                type: "⚡ Power Outage",
+                description: "A major power outage has affected your entire neighborhood for several days.",
+                correctItems: ["flashlight", "battery-radio", "candles", "matches", "canned-food"],
+                wrongItems: ["hair-dryer", "electric-fan", "microwave"]
+            }
+        ];
+
+        const allSupplies = {
+            "flashlight": { icon: "🔦", name: "Flashlight", description: "Battery-powered light source" },
+            "battery-radio": { icon: "📻", name: "Battery Radio", description: "Emergency communication device" },
+            "first-aid": { icon: "🩹", name: "First Aid Kit", description: "Medical supplies for injuries" },
+            "water": { icon: "💧", name: "Water Bottles", description: "Clean drinking water" },
+            "helmet": { icon: "⛑️", name: "Safety Helmet", description: "Head protection from debris" },
+            "n95-mask": { icon: "😷", name: "N95 Mask", description: "Protection from smoke and particles" },
+            "important-docs": { icon: "📄", name: "Important Documents", description: "ID, insurance, medical records" },
+            "life-jacket": { icon: "🦺", name: "Life Jacket", description: "Flotation device for water safety" },
+            "waterproof-bag": { icon: "🎒", name: "Waterproof Bag", description: "Keeps items dry" },
+            "rope": { icon: "🪢", name: "Rope", description: "For rescue and securing items" },
+            "whistle": { icon: "🔔", name: "Emergency Whistle", description: "Signal for help" },
+            "warm-blanket": { icon: "🛌", name: "Warm Blanket", description: "Insulation from cold" },
+            "candles": { icon: "🕯️", name: "Candles", description: "Light source without electricity" },
+            "matches": { icon: "🔥", name: "Waterproof Matches", description: "Fire starter" },
+            "canned-food": { icon: "🥫", name: "Canned Food", description: "Non-perishable nutrition" },
+            "sunscreen": { icon: "🧴", name: "Sunscreen", description: "UV protection" },
+            "beach-ball": { icon: "🏐", name: "Beach Ball", description: "Recreational item" },
+            "ice-cream": { icon: "🍦", name: "Ice Cream", description: "Frozen treat" },
+            "umbrella": { icon: "☂️", name: "Umbrella", description: "Rain protection" },
+            "snow-boots": { icon: "🥾", name: "Snow Boots", description: "Winter footwear" },
+            "fishing-rod": { icon: "🎣", name: "Fishing Rod", description: "Recreational fishing equipment" },
+            "hair-dryer": { icon: "💨", name: "Hair Dryer", description: "Electric grooming device" },
+            "toaster": { icon: "🍞", name: "Toaster", description: "Electric kitchen appliance" },
+            "electric-fan": { icon: "🌀", name: "Electric Fan", description: "Powered cooling device" },
+            "swimsuit": { icon: "👙", name: "Swimsuit", description: "Swimming attire" },
+            "sandals": { icon: "👡", name: "Sandals", description: "Light footwear" },
+            "microwave": { icon: "📱", name: "Microwave", description: "Electric cooking appliance" }
+        };
+
+        function initGame() {
+            loadLevel();
+        }
+
+        function loadLevel() {
+            if (currentLevel >= disasters.length) {
+                showGameComplete();
+                return;
+            }
+
+            const disaster = disasters[currentLevel];
+            selectedItems = [];
+            
+            document.getElementById('disaster-type').textContent = disaster.type;
+            document.getElementById('disaster-description').textContent = disaster.description;
+            document.getElementById('level').textContent = currentLevel + 1;
+            document.getElementById('check-btn').style.display = 'inline-block';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('feedback').style.display = 'none';
+
+            // Create supply items (mix correct and wrong items)
+            const allItems = [...disaster.correctItems, ...disaster.wrongItems];
+            shuffleArray(allItems);
+
+            const suppliesGrid = document.getElementById('supplies-grid');
+            suppliesGrid.innerHTML = '';
+
+            allItems.forEach(itemId => {
+                const supply = allSupplies[itemId];
+                const supplyElement = document.createElement('div');
+                supplyElement.className = 'supply-item';
+                supplyElement.dataset.itemId = itemId;
+                supplyElement.onclick = () => toggleSelection(itemId, supplyElement);
+                
+                supplyElement.innerHTML = `
+                    <div class="supply-icon">${supply.icon}</div>
+                    <div class="supply-name">${supply.name}</div>
+                    <div class="supply-description">${supply.description}</div>
+                `;
+                
+                suppliesGrid.appendChild(supplyElement);
+            });
+        }
+
+        function toggleSelection(itemId, element) {
+            if (selectedItems.includes(itemId)) {
+                selectedItems = selectedItems.filter(id => id !== itemId);
+                element.classList.remove('selected');
+            } else {
+                selectedItems.push(itemId);
+                element.classList.add('selected');
+            }
+        }
+
+        function checkAnswers() {
+            const disaster = disasters[currentLevel];
+            const correctItems = disaster.correctItems;
+            const wrongItems = disaster.wrongItems;
+            
+            let correctSelections = 0;
+            let wrongSelections = 0;
+            
+            // Check each supply item and build feedback
+            let itemFeedback = '';
+            document.querySelectorAll('.supply-item').forEach(item => {
+                const itemId = item.dataset.itemId;
+                const isSelected = selectedItems.includes(itemId);
+                const isCorrect = correctItems.includes(itemId);
+                item.classList.remove('selected', 'wrong');
+                if (isSelected && isCorrect) {
+                    item.classList.add('selected');
+                    correctSelections++;
+                    itemFeedback += `<div style='color:#00b894;margin-bottom:8px;'><b>${allSupplies[itemId].name}:</b> Correct! ${allSupplies[itemId].description}</div>`;
+                } else if (isSelected && !isCorrect) {
+                    item.classList.add('wrong');
+                    wrongSelections++;
+                    itemFeedback += `<div style='color:#e17055;margin-bottom:8px;'><b>${allSupplies[itemId].name}:</b> Not needed for this disaster. ${allSupplies[itemId].description}</div>`;
+                } else if (!isSelected && isCorrect) {
+                    // Missed correct item - show it
+                    item.style.opacity = '0.6';
+                    itemFeedback += `<div style='color:#fdcb6e;margin-bottom:8px;'><b>${allSupplies[itemId].name}:</b> You missed this! ${allSupplies[itemId].description}</div>`;
+                }
+            });
+
+            totalQuestions++;
+            const levelScore = Math.max(0, correctSelections - wrongSelections);
+            score += levelScore;
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('total').textContent = totalQuestions * correctItems.length;
+
+            // Show feedback
+            const feedback = document.getElementById('feedback');
+            feedback.style.display = 'block';
+            let summary = '';
+            if (wrongSelections === 0 && correctSelections === correctItems.length) {
+                feedback.className = 'feedback success';
+                summary = `<h3>🎉 Perfect! Excellent disaster preparedness!</h3><p>You selected all the right emergency supplies and avoided unnecessary items.</p>`;
+            } else if (correctSelections > wrongSelections) {
+                feedback.className = 'feedback success';
+                summary = `<h3>✅ Good job! You're learning disaster preparedness!</h3><p>You got ${correctSelections} correct items and ${wrongSelections} wrong items.</p>`;
+            } else {
+                feedback.className = 'feedback error';
+                summary = `<h3>⚠️ Keep practicing! Emergency preparedness is important!</h3><p>Remember to focus on essential survival items for each type of disaster.</p>`;
+            }
+            feedback.innerHTML = summary + `<div style='margin-top:16px;text-align:left;'>${itemFeedback}</div>`;
+
+            document.getElementById('check-btn').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'inline-block';
+        }
+
+        function nextLevel() {
+            currentLevel++;
+            loadLevel();
+        }
+
+        function showGameComplete() {
+            const gameArea = document.querySelector('.game-area');
+            gameArea.innerHTML = `
+                <div class="scenario-card">
+                    <h2>🏆 Congratulations!</h2>
+                    <p>You've completed all disaster preparedness scenarios!</p>
+                </div>
+                <div class="character">
+                    <div class="character-icon">👨‍🚒</div>
+                    <div class="character-name">Emergency Responder Mike</div>
+                    <p>"Great work! You're now better prepared for emergencies!"</p>
+                </div>
+                <div class="score-board">
+                    <h3>Final Score: ${score} / ${totalQuestions * 5}</h3>
+                    <p>You've learned essential disaster preparedness skills!</p>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="restartGame()">Play Again</button>
+                </div>
+            `;
+        }
+
+        function restartGame() {
+            currentLevel = 0;
+            score = 0;
+            totalQuestions = 0;
+            // Restore game area HTML
+            const gameArea = document.querySelector('.game-area');
+            gameArea.innerHTML = `
+                <div class="score-board">
+                    <h3>Score: <span id="score">0</span> / <span id="total">0</span></h3>
+                    <p>Level: <span id="level">1</span></p>
+                </div>
+                <div class="scenario-card" id="scenario">
+                    <h2 id="disaster-type">🌪️ Tornado Warning</h2>
+                    <p id="disaster-description">A tornado has been spotted in your area. You need to take shelter immediately and prepare for potential damage.</p>
+                </div>
+                <div class="character">
+                    <div class="character-icon">👨‍🚒</div>
+                    <div class="character-name">Emergency Responder Mike</div>
+                    <p>"Help me select the right emergency supplies for this disaster!"</p>
+                </div>
+                <div class="supplies-grid" id="supplies-grid"></div>
+                <div class="controls">
+                    <button class="btn btn-primary" id="check-btn" onclick="checkAnswers()">Check My Selection</button>
+                    <button class="btn btn-secondary" id="next-btn" onclick="nextLevel()" style="display: none;">Next Disaster</button>
+                </div>
+                <div id="feedback" class="feedback" style="display: none;"></div>
+            `;
+            // Re-initialize game
+            initGame();
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Initialize the game when page loads
+        initGame();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97f9434620e9a931',t:'MTc1Nzk1MTI0OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

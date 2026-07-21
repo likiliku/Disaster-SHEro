@@ -1,0 +1,6 @@
+/* Example fallback styles if Tailwind is not set up */
+body {
+	font-family: Arial, sans-serif;
+	margin: 0;
+	padding: 0;
+}

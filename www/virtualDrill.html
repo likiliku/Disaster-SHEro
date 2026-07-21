@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Disaster SHEro — Starter Game</title>
+<!-- Login check removed -->
+<style>
+  .dis-select {
+    background: linear-gradient(135deg, #ff6b6b, #48dbfb, #feca57, #764ba2);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0 4px;
+    box-shadow: 0 4px 16px rgba(102,126,234,0.12);
+    transition: all 0.3s ease;
+  }
+  .dis-select:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 10px 25px rgba(102,126,234,0.18);
+  }
+  :root{
+    --bg:#f0f7fb; --card:#ffffff; --accent:#0b7fab; --accent-2:#ff8c42;
+    --good:#2e7d32; --bad:#c62828; --muted:#6b7280; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      linear-gradient(120deg, #ffe082 0%, #ff7043 40%, #29b6f6 80%, #9575cd 100%);
+  }
+  .app{width:100%;max-width:980px;margin:24px;padding:20px;background:var(--card);border-radius:16px;box-shadow:0 10px 30px rgba(20,40,60,0.08);overflow:hidden;}
+  header{display:flex;align-items:center;gap:16px;}
+  header h1{margin:0;font-size:20px;color:#083344;}
+  .topbar{display:flex;gap:12px;align-items:center;margin-top:12px;}
+  .controls{margin-left:auto;display:flex;gap:8px;align-items:center;}
+  select, button{padding:8px 10px;border-radius:8px;border:1px solid #d0e6ef;background:white;cursor:pointer;font-size:14px;}
+  .layout{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:18px;}
+  .game-card{padding:18px;border-radius:12px;background:linear-gradient(180deg,#ffffff,#f7fbfd);border:1px solid #e6f2f7;min-height:360px;display:flex;flex-direction:column;gap:12px;}
+  .hud{display:flex;gap:12px;align-items:center;}
+  .score{padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #e6f2f7;font-weight:700;}
+  .timer{padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #e6f2f7;}
+  .scene{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+  .scenario-title{font-size:18px;font-weight:700;color:#063642;}
+  .scenario-desc{max-width:76%;text-align:center;color:var(--muted);}
+  .choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
+  .choice{min-width:140px;padding:10px 12px;border-radius:10px;border:1px solid #e1eef2;background:white;cursor:pointer;user-select:none;}
+  .choice:hover{transform:translateY(-3px);box-shadow:0 6px 18px rgba(11,122,171,0.08);}
+  .feedback{min-height:48px;padding:10px;border-radius:8px;background:#f6fffa;border:1px solid #dbf6e8;color:var(--good);display:flex;align-items:center;justify-content:center;}
+  .feedback.bad{background:#fff6f6;border:1px solid #ffdfe0;color:var(--bad);}
+  .side-card{padding:14px;border-radius:12px;background:linear-gradient(180deg,#ffffff,#fbfdff);border:1px solid #eaf4f8;min-height:360px;display:flex;flex-direction:column;gap:12px;}
+  .badge-list{display:flex;gap:8px;flex-wrap:wrap;}
+  .badge{padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,#fff,#f7fcff);border:1px solid #e6f2f7;font-weight:600;font-size:13px;color:#083344;}
+  .log{font-size:13px;color:var(--muted);overflow:auto;max-height:120px;padding:8px;border-radius:8px;background:#fcfeff;border:1px solid #e6f2f7;}
+  footer{margin-top:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;}
+  .small{font-size:13px;color:var(--muted);}
+  .hint{font-size:13px;color:#075a64;background:#eaf9fb;padding:8px;border-radius:8px;border:1px solid #d4f0f4;}
+  /* responsive */
+  @media (max-width:880px){ .layout{grid-template-columns:1fr;} .scenario-desc{max-width:92%} }
+</style>
+</head>
+<body>
+  <!-- Login and registration removed -->
+  <button onclick="window.location.href='/home'" style="position:fixed;top:24px;left:24px;z-index:1000;padding:10px 22px;background:#0078d7;color:#fff;border:none;border-radius:8px;font-size:1rem;cursor:pointer;">⟵ Back to Home</button>
+  <div class="app" id="mainApp" role="application" aria-label="Disaster Hero game">
+    <header>
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="border-radius:8px;display:block;background:linear-gradient(90deg,#e75480,#ffb347);">
+        <circle cx="22" cy="22" r="22" fill="#e75480"/>
+        <path d="M22 10c3 0 5.5 2.5 5.5 5.5S25 21 22 21s-5.5-2.5-5.5-5.5S19 10 22 10z" fill="#fff"/>
+        <path d="M14 32c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <text x="22" y="38" text-anchor="middle" font-size="10" fill="#fff" font-family="Segoe UI,Arial,sans-serif">SHE</text>
+      </svg>
+      <div>
+  <h1>Disaster SHEro</h1>
+        <div class="small">Interactive safety game for schools — flood, earthquake, fire scenarios</div>
+      </div>
+      <div class="controls">
+        <label class="small">Region:
+          <select id="regionSelect" aria-label="Select region">
+            <option value="general">General</option>
+            <option value="coastal">Coastal / Flood-prone</option>
+            <option value="seismic">Seismic Zone</option>
+          </select>
+        </label>
+        <button id="drillBtn">Start Virtual Drill</button>
+        <button id="resetBtn">Reset Progress</button>
+      </div>
+    </header>
+
+    <div class="topbar small">
+  <div id="welcomeMsg" style="font-size:1.1rem;color:#075a64;font-weight:600;margin-bottom:8px;">Welcome to Virtual Drill! Disaster SHEro will help you in any situation.</div>
+  <div>Choose a disaster to play:</div>
+      <div style="display:flex;gap:6px;">
+        <button class="dis-select" data-type="flood">Flood</button>
+        <button class="dis-select" data-type="earthquake">Earthquake</button>
+        <button class="dis-select" data-type="fire">Fire</button>
+        <button class="dis-select" data-type="heatwave">Heat Wave</button>
+        <button class="dis-select" data-type="cyclone">Cyclone</button>
+        <button class="dis-select" data-type="landslide">Landslide</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <main class="game-card" id="gameCard" tabindex="0">
+        <div class="hud">
+          <div class="score">Preparedness: <span id="scoreValue">0</span></div>
+          <div class="timer">Timer: <span id="timer">--</span></div>
+          <div style="margin-left:auto" class="small">Drill Attempts: <span id="drillCount">0</span></div>
+        </div>
+
+        <div class="scene" id="scene">
+          <div class="scenario-title" id="scenarioTitle">Welcome, Disaster Hero!</div>
+          <div class="scenario-desc" id="scenarioDesc">Choose a disaster above to begin. The game gives instant feedback and life-saving tips. Play multiple times to improve your preparedness score.</div>
+
+          <div class="choices" id="choices" aria-live="polite"></div>
+
+          <div class="feedback" id="feedback">Make choices during a scenario to see what happens.</div>
+        </div>
+
+        <footer>
+          <div class="hint" id="localizedTip">Tip: Keep an emergency kit with torch, water, and whistle.</div>
+          <div class="small">Emergency numbers: 112 | 108 (ambulance) | 101 (fire)</div>
+        </footer>
+      </main>
+
+      <aside class="side-card" aria-label="Dashboard">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Dashboard</strong>
+          <div class="small">Student / Admin</div>
+        </div>
+        <a href="tel:112" id="dashboardEmergencyBtn" style="display:inline-block;margin:10px 0 16px 0;padding:10px 20px;background:#c62828;color:#fff;font-weight:bold;border-radius:10px;text-decoration:none;font-size:1rem;">🚨 Emergency Call (112)</a>
+
+        <div>
+          <div class="small" style="margin-bottom:6px">Badges earned</div>
+          <div class="badge-list" id="badgeList">
+            <!-- badges -->
+          </div>
+        </div>
+
+        <div>
+          <div class="small" style="margin-bottom:6px">Session log</div>
+          <div class="log" id="logArea" aria-live="polite"></div>
+        </div>
+
+        <div>
+          <div class="small" style="margin-bottom:6px">Quick tips</div>
+          <ul style="margin:0 0 0 16px;padding:0;color:var(--muted);font-size:13px">
+            <li>Listen calmly to instructors during drills.</li>
+            <li>Do not use elevators during earthquakes or fires.</li>
+            <li>Move to higher ground during floods; avoid electrical lines.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+/*
+  Disaster Hero — Starter JS
+  - Scenarios array contains choices and outcomes
+  - Score & badges saved to localStorage as simple demo of admin tracking
+  - Drill mode: select timed challenge (30s) where player must pick safe choices quickly
+*/
+
+const scenarios = {
+  flood: {
+    title:"Flood Alert — Heavy Rain & Rising Water",
+    desc:"Water is rising near your school. You must pick the safest actions to protect yourself and help classmates.",
+    choices:[
+      {id:'move_high', text:'Move to higher ground (roof/hill)', correct:true, feedback:'Correct — higher ground is safer.'},
+      {id:'stay_inside', text:'Stay inside ground-floor classroom', correct:false, feedback:'Wrong — ground floors can flood quickly.'},
+      {id:'use_tyre', text:'Use a tyre tube or wooden plank to float', correct:true, feedback:'Good — choose sturdy floatation (supervised).'},
+      {id:'touch_wires', text:'Stand near electric poles to watch water', correct:false, feedback:'Danger — water + electricity is deadly.'},
+      {id:'take_vehicle', text:'Try to drive through floodwater', correct:false, feedback:'Never drive through moving flood water.'},
+      {id:'call_108', text:'Call emergency 108/112 for help', correct:true, feedback:'Good — alert emergency services.'}
+    ],
+    tips: {
+      general: 'If water is rising, go to higher floors/ground safely. Avoid electrical sources and fast water.',
+      coastal: 'Coastal areas: watch tide forecasts and move to designated shelters.',
+      seismic: 'If area also seismic, prefer stable structures for shelter; avoid damaged ones.'
+    }
+  },
+    cyclone: {
+      title: "Cyclone — High Winds & Heavy Rain",
+      desc: "Scenario: A cyclone warning is issued. You are at home with your family. What actions should you take before and during the cyclone?",
+      choices: [
+        {id:'stay_indoors', text:'Stay indoors away from windows', correct:true, feedback:'Correct — safest place during a cyclone.'},
+        {id:'go_outside', text:'Go outside to watch the storm', correct:false, feedback:'Wrong — flying debris is dangerous.'},
+        {id:'secure_items', text:'Secure loose outdoor items and close windows', correct:true, feedback:'Good — prevents items from becoming hazards.'},
+        {id:'charge_phone', text:'Charge your phone and keep emergency numbers ready', correct:true, feedback:'Good — communication is important.'},
+        {id:'use_electricity', text:'Use electrical appliances during storm', correct:false, feedback:'Wrong — risk of power surges and electrocution.'},
+        {id:'evacuate_if_told', text:'Evacuate if authorities advise', correct:true, feedback:'Correct — follow official instructions.'}
+      ],
+      tips: {
+        general: 'Stay indoors, away from windows. Secure loose items. Evacuate if advised by authorities.',
+        coastal: 'Coastal areas: move to cyclone shelters if available.',
+        seismic: 'Seismic zones: check for building safety after cyclone.'
+      }
+    },
+    landslide: {
+      title: "Landslide — Slopes & Heavy Rain",
+      desc: "Scenario: You are at school and notice cracks on the slope nearby. What should you do?",
+      choices: [
+        {id:'move_away', text:'Move away from slopes and riverbanks', correct:true, feedback:'Correct — these areas are most dangerous.'},
+        {id:'alert_teacher', text:'Alert your teacher or school authorities', correct:true, feedback:'Good — adults can take action.'},
+        {id:'stay_in_house', text:'Stay in house near slope', correct:false, feedback:'Wrong — risk of collapse.'},
+        {id:'listen_radio', text:'Listen to weather updates on radio', correct:true, feedback:'Good — stay informed.'},
+        {id:'block_drain', text:'Block drains to stop water', correct:false, feedback:'Wrong — can worsen flooding and landslide risk.'},
+        {id:'help_rescue', text:'Help rescue teams if safe', correct:true, feedback:'Correct — but only if safe to do so.'}
+      ],
+      tips: {
+        general: 'Move away from slopes, listen to updates, and help only if safe. Avoid blocked drains.',
+        coastal: 'Coastal areas: landslides may follow cyclones or heavy rain.',
+        seismic: 'Seismic zones: landslides may follow earthquakes.'
+      }
+    },
+
+  earthquake: {
+    title:"Earthquake — Tremors Felt",
+    desc:"Buildings are shaking. Choose safe actions quickly.",
+    choices:[
+      {id:'duck_cover', text:'Duck, Cover, and Hold under sturdy table', correct:true, feedback:'Correct — protect head & neck.'},
+      {id:'run_outside', text:'Run immediately outside during shaking', correct:false, feedback:'Wrong — running during strong shaking increases risk.'},
+      {id:'stay_near_window', text:'Stand near window to see outside', correct:false, feedback:'Wrong — glass can shatter.'},
+      {id:'exit_when_stops', text:'Evacuate calmly after shaking stops', correct:true, feedback:'Correct — exit only after shaking stops and it’s safe.'},
+      {id:'use_stairs', text:'Use stairs if told to evacuate', correct:true, feedback:'Correct — do not use lifts.'}
+    ],
+    tips: {
+      general:'During shaking: Drop, Cover, Hold. Move only when safe.',
+      seismic:'Keep an emergency kit and know the nearest open ground evacuation area.'
+    }
+  },
+
+  heatwave: {
+    title: "Heat Wave — Extreme High Temperatures",
+    desc: "Scenario: School is closed due to a heat wave. You and your friends are at home. What should you do?",
+    choices: [
+      {id:'stay_hydrated', text:'Drink plenty of water throughout the day', correct:true, feedback:'Correct — staying hydrated is essential.'},
+      {id:'avoid_sports', text:'Play outdoor sports at noon', correct:false, feedback:'Wrong — avoid outdoor activities during peak heat.'},
+      {id:'wear_light', text:'Wear light-colored, loose clothing', correct:true, feedback:'Good — helps keep body cool.'},
+      {id:'close_windows', text:'Keep windows closed all day', correct:false, feedback:'Wrong — ventilate during cooler hours.'},
+      {id:'help_vulnerable', text:'Check on elderly neighbors and young children', correct:true, feedback:'Correct — they are more at risk.'},
+      {id:'eat_heavy', text:'Eat heavy, hot meals', correct:false, feedback:'Wrong — prefer light, cool foods.'},
+      {id:'use_fan', text:'Use a fan or cool cloth to stay cool', correct:true, feedback:'Good — helps lower body temperature.'}
+    ],
+    tips: {
+      general: 'Stay indoors during peak heat, drink water, wear light clothing, and check on vulnerable people.',
+      coastal: 'Coastal areas: humidity increases risk of heat stress. Use fans and stay cool.',
+      seismic: 'Seismic zones: ensure emergency kits include water and cooling supplies.'
+    }
+  },
+  fire: {
+    title:"Fire — Smoke Detected",
+    desc:"Smoke and flames are visible. Pick safe actions.",
+    choices:[
+      {id:'crawl_low', text:'Crawl low under smoke to nearest exit', correct:true, feedback:'Correct — stay low where air is clearer.'},
+      {id:'use_lift', text:'Use elevator to escape', correct:false, feedback:'Wrong — elevators can fail or fill with smoke.'},
+      {id:'stop_drop', text:'Stop, Drop and Roll if clothes catch fire', correct:true, feedback:'Correct — this extinguishes flames.'},
+      {id:'open_hotdoor', text:'Open a hot door to check', correct:false, feedback:'Wrong — hot doors indicate fire on the other side.'},
+      {id:'call_101', text:'Call Fire Services (101)', correct:true, feedback:'Good — alert fire services quickly.'}
+    ],
+    tips:{
+      general:'Cover nose with cloth, stay low, exit calmly. Assemble at a designated point.',
+      coastal:'Coastal areas: be alert for secondary hazards like chemical storage near ports.',
+      seismic:'In seismic zones buildings may have compromised fire exits—know alternative routes.'
+    }
+  }
+};
+
+// UI elements
+const scenarioTitle = document.getElementById('scenarioTitle');
+const scenarioDesc  = document.getElementById('scenarioDesc');
+const choicesDiv    = document.getElementById('choices');
+const feedbackEl    = document.getElementById('feedback');
+const scoreValue    = document.getElementById('scoreValue');
+const timerEl       = document.getElementById('timer');
+const badgeList     = document.getElementById('badgeList');
+const logArea       = document.getElementById('logArea');
+const regionSelect  = document.getElementById('regionSelect');
+const localizedTip  = document.getElementById('localizedTip');
+const drillBtn      = document.getElementById('drillBtn');
+const resetBtn      = document.getElementById('resetBtn');
+const drillCountEl  = document.getElementById('drillCount');
+
+let current = null;
+let score = Number(localStorage.getItem('dh_score') || 0);
+let badges = JSON.parse(localStorage.getItem('dh_badges') || '[]');
+let drillAttempts = Number(localStorage.getItem('dh_drills') || 0);
+scoreValue.textContent = score;
+drillCountEl.textContent = drillAttempts;
+renderBadges();
+renderLog("Welcome! Select a disaster and try to make safe choices.");
+
+// Bind disaster selection
+document.querySelectorAll('.dis-select').forEach(btn=>{
+  btn.addEventListener('click', ()=>startScenario(btn.dataset.type));
+});
+
+// Region tip update
+regionSelect.addEventListener('change', ()=>{
+  updateLocalizedTip();
+});
+
+// Drill button
+drillBtn.addEventListener('click', ()=>startDrill());
+
+// Reset
+resetBtn.addEventListener('click', ()=>{
+  if(confirm('Reset progress (score & badges)?')){
+    localStorage.removeItem('dh_score');
+    localStorage.removeItem('dh_badges');
+    localStorage.removeItem('dh_drills');
+    score = 0; badges = []; drillAttempts = 0;
+    scoreValue.textContent = score;
+    renderBadges(); renderLog('Progress reset.');
+    drillCountEl.textContent = drillAttempts;
+  }
+});
+
+// Start a scenario
+function startScenario(type){
+  // Voice narration for scenario title and description
+  if ('speechSynthesis' in window && current) {
+    window.speechSynthesis.cancel(); // Stop any previous speech immediately
+    setTimeout(function() {
+      var utter = new SpeechSynthesisUtterance(current.title + '. ' + current.desc);
+      utter.rate = 1.05;
+      utter.pitch = 1.1;
+      utter.lang = 'en-US';
+      window.speechSynthesis.speak(utter);
+    }, 100);
+  }
+  // Update dashboard emergency button
+  var dashboardEmergencyBtn = document.getElementById('dashboardEmergencyBtn');
+  var emergencyNumber = '112';
+  if(type === 'fire') emergencyNumber = '101';
+  else if(type === 'flood') emergencyNumber = '108';
+  else if(type === 'earthquake') emergencyNumber = '112';
+  if(dashboardEmergencyBtn){
+    dashboardEmergencyBtn.href = 'tel:' + emergencyNumber;
+    dashboardEmergencyBtn.innerText = `🚨 Emergency Call (${emergencyNumber})`;
+    dashboardEmergencyBtn.title = 'Call emergency department (' + emergencyNumber + ')';
+  }
+  current = scenarios[type];
+  clearTimer();
+  scenarioTitle.textContent = current.title;
+  scenarioDesc.textContent = current.desc;
+  // Emergency button logic
+  if(type === 'fire') emergencyNumber = '101';
+  else if(type === 'flood') emergencyNumber = '108';
+  else if(type === 'earthquake') emergencyNumber = '112';
+  // Update dashboard emergency button
+  var dashboardEmergencyBtn = document.getElementById('dashboardEmergencyBtn');
+  if(dashboardEmergencyBtn){
+    dashboardEmergencyBtn.href = 'tel:' + emergencyNumber;
+    dashboardEmergencyBtn.innerText = `🚨 Emergency Call (${emergencyNumber})`;
+    dashboardEmergencyBtn.title = 'Call emergency department (' + emergencyNumber + ')';
+  }
+  var welcomeMsg = document.getElementById('welcomeMsg');
+  if(welcomeMsg) welcomeMsg.style.display = 'none';
+  feedbackEl.className = 'feedback';
+  feedbackEl.textContent = 'Make your choice — click a tile below.';
+  renderChoices(current);
+  updateLocalizedTip();
+  renderLog(`Started scenario: ${type}`);
+}
+
+// Render choices
+function renderChoices(scn){
+  choicesDiv.innerHTML = '';
+  scn.choices.forEach(choice=>{
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.textContent = choice.text;
+    b.onclick = ()=>handleChoice(choice);
+    choicesDiv.appendChild(b);
+  });
+}
+
+// Handle single choice selection
+function handleChoice(choice){
+  const correct = !!choice.correct;
+  showPaperPopup(correct);
+  if(correct){
+    score += 10;
+    feedbackEl.className = 'feedback';
+    feedbackEl.textContent = "✔ " + choice.feedback;
+    addBadgeIfNeeded(choice);
+    renderLog(`Good choice: ${choice.text} (+10).`);
+  } else {
+    score = Math.max(0, score - 5);
+    feedbackEl.className = 'feedback bad';
+    feedbackEl.textContent = "✖ " + choice.feedback;
+    renderLog(`Bad choice: ${choice.text} (-5).`);
+  }
+  scoreValue.textContent = score;
+  saveProgress();
+// Animated paper popup overlay
+function showPaperPopup(isCorrect) {
+  // Remove any existing popup
+  const oldPopup = document.getElementById('paperPopup');
+  if (oldPopup) oldPopup.remove();
+  // Create popup
+  const popup = document.createElement('div');
+  popup.id = 'paperPopup';
+  popup.style.position = 'fixed';
+  popup.style.top = '0';
+  popup.style.left = '0';
+  popup.style.width = '100vw';
+  popup.style.height = '100vh';
+  popup.style.zIndex = '9999';
+  popup.style.display = 'flex';
+  popup.style.alignItems = 'center';
+  popup.style.justifyContent = 'center';
+  popup.style.pointerEvents = 'none';
+  popup.style.background = 'rgba(0,0,0,0.08)';
+  // Paper effect
+  popup.innerHTML = `<div style="background:${isCorrect ? '#43ea7c' : '#ff5a5a'};box-shadow:0 8px 32px rgba(0,0,0,0.18);border-radius:18px;padding:48px 64px;min-width:320px;max-width:80vw;font-size:2rem;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;animation:popPaper 0.7s cubic-bezier(.68,-0.55,.27,1.55);">
+    ${isCorrect ? '✔ Correct!' : '✖ Try Again!'}
+  </div>`;
+  document.body.appendChild(popup);
+  setTimeout(()=>{ popup.remove(); }, 1200);
+}
+// Paper popup animation
+const style = document.createElement('style');
+style.innerHTML = `@keyframes popPaper {0%{transform:scale(0.7) rotate(-8deg);opacity:0;}60%{transform:scale(1.08) rotate(2deg);opacity:1;}100%{transform:scale(1) rotate(0deg);opacity:1;}}`;
+document.head.appendChild(style);
+}
+
+// Save to localStorage
+function saveProgress(){
+  localStorage.setItem('dh_score', String(score));
+  localStorage.setItem('dh_badges', JSON.stringify(badges));
+}
+
+// Add badge logic (simple)
+function addBadgeIfNeeded(choice){
+  // e.g., make badge per correct unique action
+  const id = choice.id+'_badge';
+  if(!badges.includes(id)){
+    badges.push(id);
+    renderBadges();
+    saveProgress();
+    renderLog('Badge earned: ' + (choice.text.length>30?choice.text.slice(0,28)+'...':choice.text));
+  }
+}
+
+// Render badges visually
+function renderBadges(){
+  badgeList.innerHTML = '';
+  if(badges.length===0){
+    const p = document.createElement('div'); p.className='small'; p.style.color='var(--muted)'; p.textContent='No badges yet — play scenarios!';
+    badgeList.appendChild(p); return;
+  }
+  badges.forEach(b=>{
+    const el = document.createElement('div'); el.className='badge'; el.textContent = friendlyBadgeName(b);
+    badgeList.appendChild(el);
+  });
+}
+
+// Convert stored badge id to readable label
+function friendlyBadgeName(id){
+  return id.replace('_badge','').replace(/_/g,' ').replace(/\b\w/g, s=>s.toUpperCase());
+}
+
+// Simple session log
+function renderLog(msg){
+  const time = new Date().toLocaleTimeString();
+  logArea.innerHTML = `<div>[${time}] ${escapeHtml(msg)}</div>` + logArea.innerHTML;
+}
+
+// small XSS-safe helper
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Localized tip update
+function updateLocalizedTip(){
+  if(!current){ localizedTip.textContent = 'Tip: Keep an emergency kit with torch, water, and whistle.'; return; }
+  const region = regionSelect.value;
+  const t = current.tips && (current.tips[region] || current.tips['general']) || 'Keep calm and follow instructions.';
+  localizedTip.textContent = t;
+}
+
+// ----- Drill Mode -----
+// Drill: timed rapid challenge — choose all correct options within time
+let drillTimer = null;
+let drillEndTime = 0;
+function startDrill(){
+  if(!current){
+    alert('Start a scenario first (select Flood/Earthquake/Fire). Drill uses the currently selected scenario.');
+    return;
+  }
+  // Drill setup
+  const allowedTime = 25; // seconds
+  drillEndTime = Date.now() + allowedTime*1000;
+  renderLog(`Drill started for "${current.title}" — you have ${allowedTime} seconds to select correct actions.`);
+  // UI: mark choices clickable for drill
+  timerEl.textContent = secondsLeft();
+  startCountdown();
+  // mark choices to be selectable multiple times
+  choicesDiv.querySelectorAll('.choice').forEach(btn=>{
+    btn.disabled = false;
+    btn.onclick = ()=>handleDrillChoice(btn);
+  });
+  // reset any previous saved drill prompt
+}
+
+function secondsLeft(){ return Math.max(0, Math.ceil((drillEndTime - Date.now())/1000)); }
+
+function startCountdown(){
+  clearTimer();
+  timerEl.textContent = secondsLeft();
+  drillTimer = setInterval(()=>{
+    const s = secondsLeft();
+    timerEl.textContent = s;
+    if(s<=0){
+      clearTimer();
+      completeDrill();
+    }
+  }, 300);
+}
+
+function clearTimer(){ if(drillTimer){ clearInterval(drillTimer); drillTimer = null; timerEl.textContent='--'; } }
+
+let drillSelected = new Set();
+function handleDrillChoice(btn){
+  const text = btn.textContent;
+  // find matching choice
+  const choice = current.choices.find(c=>c.text === text);
+  if(!choice) return;
+  // toggle selection visually
+  if(btn.dataset.selected === '1'){ btn.style.border='1px solid #e1eef2'; btn.dataset.selected='0'; drillSelected.delete(choice.id); renderLog('Drill: deselected ' + choice.text); }
+  else { btn.style.border='2px solid #075a64'; btn.dataset.selected='1'; drillSelected.add(choice.id); renderLog('Drill: selected ' + choice.text); }
+}
+
+// Complete drill evaluation
+function completeDrill(){
+  // compare selected set with correct set
+  const correctIds = new Set(current.choices.filter(c=>c.correct).map(c=>c.id));
+  const selectedIds = drillSelected;
+  let allCorrect = true;
+  // check every correct is in selected and no incorrect selected
+  current.choices.forEach(c=>{
+    const selected = selectedIds.has(c.id);
+    if(c.correct && !selected) allCorrect = false;
+    if(!c.correct && selected) allCorrect = false;
+  });
+  if(allCorrect){
+    score += 30; feedbackEl.className='feedback'; feedbackEl.textContent = 'Drill success! You picked the correct actions under time pressure — +30 preparedness.';
+    renderLog('Drill success! +30 score.');
+    // award drill badge
+    const badgeId = current.title.split(' ')[0].toLowerCase() + '_drill_badge';
+    if(!badges.includes(badgeId)) badges.push(badgeId);
+  } else {
+    score = Math.max(0, score - 10);
+    feedbackEl.className='feedback bad'; feedbackEl.textContent = 'Drill incomplete or incorrect — review the tips and try again. (-10).';
+    renderLog('Drill failed or incomplete (-10).');
+  }
+  // finalize
+  scoreValue.textContent = score;
+  drillAttempts++;
+  drillCountEl.textContent = drillAttempts;
+  localStorage.setItem('dh_drills', String(drillAttempts));
+  saveProgress();
+  renderBadges();
+  // cleanup
+  drillSelected = new Set();
+  // restore choices handlers to normal
+  renderChoices(current);
+  updateLocalizedTip();
+}
+
+// Initialize with flood scenario by default
+startScenario('flood');
+
+</script>
+</body>
+</html>

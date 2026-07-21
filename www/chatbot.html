@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 Emergency Prep Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                position: relative;
+        }
+
+            body::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80') center center/cover no-repeat;
+                opacity: 0.5;
+                z-index: 0;
+            }
+
+            .chatbot-container, .header, .chat-area, .input-area {
+                position: relative;
+                z-index: 2;
+            }
+        
+        .chatbot-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .bot-message {
+            justify-content: flex-start;
+        }
+        
+        .user-message {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        
+        .bot-message .message-content {
+            background: white;
+            border: 2px solid #e9ecef;
+            margin-left: 10px;
+        }
+        
+        .user-message .message-content {
+            background: #007bff;
+            color: white;
+            margin-right: 10px;
+        }
+        
+        .avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .bot-avatar {
+            background: #ff6b6b;
+        }
+        
+        .user-avatar {
+            background: #007bff;
+        }
+        
+        .disaster-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 15px 0;
+        }
+        
+        .disaster-btn {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .disaster-btn:hover {
+            border-color: #007bff;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+        
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 25px;
+            outline: none;
+            font-size: 0.95rem;
+        }
+        
+        .message-input:focus {
+            border-color: #007bff;
+        }
+        
+        .send-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: background 0.3s ease;
+        }
+        
+        .send-btn:hover {
+            background: #0056b3;
+        }
+        
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            font-style: italic;
+            margin: 10px 0;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 3px;
+        }
+        
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: #666;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        @media (max-width: 600px) {
+            .chatbot-container {
+                height: 100vh;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chatbot-container">
+        <div class="header">
+            <h1>🚨 Emergency Prep Bot</h1>
+            <div style="margin-top:12px;">
+                <b>Play Disaster Games:</b>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px;">
+                    <a href="minigame.html" class="disaster-btn" style="text-decoration:none;">Prep PAL</a>
+                    <a href="prep UNO.html" class="disaster-btn" style="text-decoration:none;">Prep UNO</a>
+                    <a href="quiz.html" class="disaster-btn" style="text-decoration:none;">Quiz Game</a>
+                    <a href="virtualDrill.html" class="disaster-btn" style="text-decoration:none;">Virtual Drill</a>
+                    <a href="game6.html" class="disaster-btn" style="text-decoration:none;">Hazard Catcher</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-area" id="chatArea">
+            <div class="message bot-message">
+                <div class="avatar bot-avatar">🤖</div>
+                <div class="message-content">
+                    Hi there! 👋 I'm your Emergency Prep Bot! I'm here to help you prepare for different disasters using simple emoji guides. 
+                    <br><br>
+                    Which disaster would you like to prepare for? 👇
+                    <div class="disaster-buttons">
+                        <span id="dynamicDisasterButtons"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="avatar bot-avatar">🤖</div>
+            <span>Bot is thinking</span>
+            <div class="typing-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <div class="input-container">
+                <input type="text" class="message-input" id="messageInput" placeholder="Ask me about disaster prep..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()">📤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Location-based disaster mapping
+        const locationDisasters = {
+            punjab: [
+                { key: 'earthquake', label: '  Earthquake' },
+                { key: 'fire', label: '🔥 Fire' },
+                { key: 'flood', label: '🌊 Flood' },
+                { key: 'storm', label: '⛈ Storm' },
+                { key: 'heatwave', label: '🌡 Heat Wave' },
+                { key: 'pollution', label: '😷 Air Pollution' },
+                { key: 'cropfire', label: '🌾 Crop Fire' },
+                { key: 'monsoon', label: '🌧 Monsoon' }
+            ],
+            coastal: [
+                { key: 'earthquake', label: '🏠 Earthquake' },
+                { key: 'fire', label: '🔥 Fire' },
+                { key: 'flood', label: '🌊 Flood' },
+                { key: 'storm', label: '⛈ Storm' },
+                { key: 'tsunami', label: '🌊 Tsunami' },
+                { key: 'cyclone', label: '  Cyclone' }
+            ],
+            mountain: [
+                { key: 'earthquake', label: '🏠 Earthquake' },
+                { key: 'fire', label: '🔥 Fire' },
+                { key: 'flood', label: '🌊 Flood' },
+                { key: 'storm', label: '⛈ Storm' },
+                { key: 'landslide', label: '🏔 Landslide' },
+                { key: 'avalanche', label: '❄ Avalanche' }
+            ],
+            urban: [
+                { key: 'earthquake', label: '🏠 Earthquake' },
+                { key: 'fire', label: '🔥 Fire' },
+                { key: 'flood', label: '🌊 Flood' },
+                { key: 'storm', label: '⛈ Storm' },
+                { key: 'pollution', label: '😷 Air Pollution' }
+            ]
+        };
+
+        // Dynamically update disaster buttons based on location
+        function updateDisasterButtons() {
+            const location = document.getElementById('locationSelect').value;
+            const buttonArea = document.getElementById('dynamicDisasterButtons');
+            buttonArea.innerHTML = '';
+            locationDisasters[location].forEach(disaster => {
+                buttonArea.innerHTML += `<button class="disaster-btn" onclick="selectDisaster('${disaster.key}')">${disaster.label}</button>`;
+            });
+        }
+
+        // Initialize disaster buttons on page load
+        window.onload = function() {
+            updateDisasterButtons();
+            document.getElementById('messageInput').focus();
+        };
+        const disasterGuides = {
+            earthquake: {
+                emoji: "🏠",
+                title: "Earthquake Preparedness",
+                steps: [
+                    "🎒 Emergency Kit: Water (1 gal/person/day), non-perishable food, flashlight, radio, batteries",
+                    "🏠 Secure Your Space: Bolt tall furniture to walls, secure water heater, know gas shut-off location",
+                    "📋 Make a Plan: Meeting spots, emergency contacts, practice 'Drop, Cover, Hold On'",
+                    "🆘 During Quake: DROP to hands/knees, take COVER under desk, HOLD ON until shaking stops",
+                    "✅ After Quake: Check for injuries, gas leaks, structural damage. Stay away from damaged buildings"
+                ]
+            },
+            fire: {
+                emoji: "🔥",
+                title: "Fire Safety & Evacuation",
+                steps: [
+                    "🚨 Install & Test: Smoke detectors on every level, test monthly, change batteries yearly",
+                    "🗺 Escape Plan: Two ways out of every room, practice family fire drills monthly",
+                    "🧯 Fire Extinguisher: Keep in kitchen, know PASS method (Pull, Aim, Squeeze, Sweep)",
+                    "🏃‍♂ If Fire Starts: Get out fast, stay low under smoke, feel doors before opening",
+                    "📞 Once Safe: Call 911 from outside, never go back inside for belongings"
+                ]
+            },
+            flood: {
+                emoji: "🌊",
+                title: "Flood Preparedness",
+                steps: [
+                    "📻 Stay Informed: Weather radio, flood warnings, evacuation routes in your area",
+                    "🏠 Protect Property: Sandbags, waterproof important documents, move valuables up high",
+                    "🚗 Vehicle Safety: Never drive through flooded roads - 'Turn Around, Don't Drown'",
+                    "⚡ Utilities: Know how to shut off electricity, gas, and water if flooding threatens",
+                    "🆘 If Trapped: Get to highest level, signal for help, avoid electrical hazards in water"
+                ]
+            },
+            storm: {
+                emoji: "⛈",
+                title: "Severe Weather Preparedness",
+                steps: [
+                    "📱 Weather Alerts: Download weather app, sign up for local emergency alerts",
+                    "🏠 Secure Outside: Bring in outdoor furniture, trim trees, check roof and gutters",
+                    "🔋 Power Outage Kit: Flashlights, batteries, portable phone charger, battery radio",
+                    "🌪 Tornado Safety: Know safe room (interior, lowest floor, no windows), practice drills",
+                    "❄ Winter Storms: Extra food, water, blankets, rock salt, snow shovel, car emergency kit"
+                ]
+            },
+            heatwave: {
+                emoji: "🌡",
+                title: "Heat Wave Safety (Punjab Summers)",
+                steps: [
+                    "💧 Stay Hydrated: Drink water every 15-20 minutes, avoid alcohol and caffeine",
+                    "🏠 Cool Your Home: Use fans, wet curtains, close windows during day, open at night",
+                    "👕 Dress Smart: Light-colored, loose cotton clothes, wide-brimmed hat, sunglasses",
+                    "⏰ Time Activities: Stay indoors 10 AM - 4 PM, do outdoor work early morning/evening",
+                    "🚨 Heat Illness Signs: Heavy sweating, weakness, nausea, headache - seek shade immediately"
+                ]
+            },
+            pollution: {
+                emoji: "😷",
+                title: "Air Pollution Protection (Smog Season)",
+                steps: [
+                    "😷 Wear Masks: N95 or P2.5 masks when AQI > 150, especially for children and elderly",
+                    "🏠 Indoor Air: Keep windows closed, use air purifiers, indoor plants like snake plant",
+                    "🚗 Reduce Exposure: Avoid morning/evening outdoor exercise, use public transport",
+                    "💊 Health Care: Carry inhalers if asthmatic, drink warm water, eat antioxidant foods",
+                    "📱 Monitor AQI: Check air quality apps daily, plan activities based on pollution levels"
+                ]
+            },
+            cropfire: {
+                emoji: "🌾",
+                title: "Crop Fire & Stubble Burning Safety",
+                steps: [
+                    "🚨 Report Fires: Call fire department immediately, inform local authorities about illegal burning",
+                    "💨 Wind Direction: Stay upwind from fires, close windows/doors if smoke approaches",
+                    "😷 Protect Airways: Wear masks, stay indoors during heavy smoke, use wet cloth over nose",
+                    "🚗 Driving Safety: Use headlights, drive slowly in smoke, pull over if visibility is poor",
+                    "🏥 Health Watch: Seek medical help for breathing problems, eye irritation, or chest pain"
+                ]
+            },
+            monsoon: {
+                emoji: "🌧",
+                title: "Monsoon Preparedness (Punjab Rains)",
+                steps: [
+                    "🏠 Waterproof Home: Check roof leaks, clean gutters, seal windows, elevate electronics",
+                    "⚡ Electrical Safety: Avoid touching wet switches, unplug appliances during storms",
+                    "🚗 Vehicle Care: Check brakes, tires, wipers; avoid driving through waterlogged roads",
+                    "🦟 Disease Prevention: Use mosquito nets, remove stagnant water, get vaccinated",
+                    "📦 Monsoon Kit: Raincoats, umbrellas, waterproof bags, emergency medicines, dry food"
+                ]
+            }
+        };
+
+        const responses = {
+            greetings: ["Hello! 👋", "Hi there! 😊", "Hey! 🌟"],
+            help: [
+                "I can help you prepare for earthquakes 🏠, fires 🔥, floods 🌊, and storms ⛈!",
+                "Just ask me about any disaster or click the buttons above! 🆘",
+                "I'll give you step-by-step emoji guides to stay safe! ✅"
+            ],
+            emergency: [
+                "🚨 If this is a current emergency, call 911 immediately!",
+                "🆘 For active emergencies, contact local emergency services right away!",
+                "⚠ This bot is for preparation only - call emergency services for immediate help!"
+            ]
+        };
+
+        function addMessage(content, isUser = false) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            messageDiv.innerHTML = `
+                <div class="avatar ${isUser ? 'user-avatar' : 'bot-avatar'}">${isUser ? '👤' : '🤖'}</div>
+                <div class="message-content">${content}</div>
+            `;
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function showTyping() {
+            document.getElementById('typingIndicator').style.display = 'flex';
+            document.getElementById('chatArea').scrollTop = document.getElementById('chatArea').scrollHeight;
+        }
+
+        function hideTyping() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function selectDisaster(type) {
+            playSendSound(); // Play sound when button is clicked
+            const guide = disasterGuides[type];
+            addMessage(`I want to learn about ${guide.title}`, true);
+            showTyping();
+            setTimeout(() => {
+                hideTyping();
+                let response = `Great choice! Here's your ${guide.emoji} ${guide.title} guide:<br><br>`;
+                guide.steps.forEach((step, index) => {
+                    response += `${index + 1}. ${step}<br><br>`;
+                });
+                response += "💡 Want to know more about any of these steps? Just ask! Or choose another disaster type to prepare for.";
+                addMessage(response);
+                playResponseSound(); // Play response sound
+            }, 1500);
+        }
+
+        function generateResponse(input) {
+            const lowerInput = input.toLowerCase();
+            
+            // Emergency keywords
+            if (lowerInput.includes('emergency') || lowerInput.includes('help now') || lowerInput.includes('911')) {
+                return responses.emergency[Math.floor(Math.random() * responses.emergency.length)];
+            }
+            
+            // Greeting keywords
+            if (lowerInput.includes('hello') || lowerInput.includes('hi') || lowerInput.includes('hey')) {
+                return responses.greetings[Math.floor(Math.random() * responses.greetings.length)] + " " + responses.help[0];
+            }
+            
+            // Check for multiple disasters in the input
+            const detectedDisasters = [];
+            
+            if (lowerInput.includes('earthquake') || lowerInput.includes('quake')) {
+                detectedDisasters.push('earthquake');
+            }
+            if (lowerInput.includes('fire') || lowerInput.includes('smoke')) {
+                detectedDisasters.push('fire');
+            }
+            if (lowerInput.includes('flood') || lowerInput.includes('water')) {
+                detectedDisasters.push('flood');
+            }
+            if (lowerInput.includes('storm') || lowerInput.includes('tornado') || lowerInput.includes('hurricane')) {
+                detectedDisasters.push('storm');
+            }
+            if (lowerInput.includes('heat') || lowerInput.includes('summer') || lowerInput.includes('hot')) {
+                detectedDisasters.push('heatwave');
+            }
+            if (lowerInput.includes('pollution') || lowerInput.includes('smog') || lowerInput.includes('air quality')) {
+                detectedDisasters.push('pollution');
+            }
+            if (lowerInput.includes('crop') || lowerInput.includes('stubble') || lowerInput.includes('burning')) {
+                detectedDisasters.push('cropfire');
+            }
+            if (lowerInput.includes('monsoon') || lowerInput.includes('rain') || lowerInput.includes('rainy')) {
+                detectedDisasters.push('monsoon');
+            }
+            
+            // If multiple disasters detected, provide guides for all
+            if (detectedDisasters.length > 1) {
+                let response = `Great! I'll give you complete guides for all ${detectedDisasters.length} disasters you mentioned:<br><br>`;
+                detectedDisasters.forEach((disasterType, index) => {
+                    const guide = disasterGuides[disasterType];
+                    response += `<strong>${guide.emoji} ${guide.title.toUpperCase()}</strong><br><br>`;
+                    guide.steps.forEach((step, stepIndex) => {
+                        response += `${stepIndex + 1}. ${step}<br><br>`;
+                    });
+                    if (index < detectedDisasters.length - 1) {
+                        response += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━<br><br>";
+                    }
+                });
+                response += "💡 Stay prepared for all these disasters! Need more details about any specific one?";
+                return response;
+            }
+            
+            // If single disaster detected, provide single guide
+            if (detectedDisasters.length === 1) {
+                const guide = disasterGuides[detectedDisasters[0]];
+                let response = `${guide.emoji} Here's your complete ${guide.title} guide:<br><br>`;
+                guide.steps.forEach((step, index) => {
+                    response += `${index + 1}. ${step}<br><br>`;
+                });
+                const encouragements = {
+                    earthquake: "💡 Stay safe and practice these steps regularly! Need help with any other disaster?",
+                    fire: "💡 Practice your escape plan regularly! Need help with any other disaster?",
+                    flood: "💡 Remember: Turn Around, Don't Drown! Need help with any other disaster?",
+                    storm: "💡 Stay weather-aware and prepared! Need help with any other disaster?",
+                    heatwave: "💡 Stay cool and hydrated during Punjab's hot summers! Need help with any other disaster?",
+                    pollution: "💡 Protect yourself during smog season! Need help with any other disaster?",
+                    cropfire: "💡 Stay safe during crop burning season! Need help with any other disaster?",
+                    monsoon: "💡 Stay prepared for Punjab's monsoon season! Need help with any other disaster?"
+                };
+                response += encouragements[detectedDisasters[0]];
+                return response;
+            }
+            
+            if (lowerInput.includes('kit') || lowerInput.includes('supplies')) {
+                return "🎒 Emergency kit essentials: Water (1 gal/person/day for 3 days), non-perishable food, flashlight, radio, batteries, first aid kit! 📦";
+            }
+            
+            if (lowerInput.includes('plan') || lowerInput.includes('family')) {
+                return "📋 Family emergency plan should include: meeting places, emergency contacts, evacuation routes, and regular practice drills! 👨‍👩‍👧‍👦";
+            }
+            
+            // Default responses
+            const defaultResponses = [
+                "🤔 I can help you prepare for earthquakes, fires, floods, storms, heat waves, pollution, crop fires, and monsoons! What would you like to know about?",
+                "💡 Try asking about multiple disasters at once like 'heat pollution' or specific disasters! I'm here to help you stay prepared! 🛡",
+                "🆘 I specialize in disaster preparedness! Ask me about any emergency situation or click the disaster buttons above!"
+            ];
+            
+            return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+        }
+
+        // Enhanced aesthetic sound effects using Web Audio API
+        function createAudioContext() {
+            try {
+                return new (window.AudioContext || window.webkitAudioContext)();
+            } catch (error) {
+                console.log('Audio not supported');
+                return null;
+            }
+        }
+
+        function playTone(audioContext, frequency, startTime, duration, volume = 0.3, type = 'sine') {
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            const filter = audioContext.createBiquadFilter();
+            
+            oscillator.connect(filter);
+            filter.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, startTime);
+            oscillator.type = type;
+            
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(2000, startTime);
+            
+            gainNode.gain.setValueAtTime(0, startTime);
+            gainNode.gain.linearRampToValueAtTime(volume, startTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+            
+            oscillator.start(startTime);
+            oscillator.stop(startTime + duration);
+        }
+
+        function playSendSound() {
+            const audioContext = createAudioContext();
+            if (!audioContext) return;
+            
+            const now = audioContext.currentTime;
+            
+            // Gentle swoosh sound with multiple harmonics
+            playTone(audioContext, 400, now, 0.15, 0.2, 'triangle');
+            playTone(audioContext, 600, now + 0.05, 0.15, 0.15, 'sine');
+            playTone(audioContext, 800, now + 0.1, 0.15, 0.1, 'sine');
+            
+            // Add a subtle "pop" at the end
+            playTone(audioContext, 1200, now + 0.2, 0.05, 0.1, 'square');
+        }
+
+        function playResponseSound() {
+            const audioContext = createAudioContext();
+            if (!audioContext) return;
+            
+            const now = audioContext.currentTime;
+            
+            // Beautiful melodic sequence with harmonies
+            // Main melody: C - E - G - C (major chord progression)
+            playTone(audioContext, 523.25, now, 0.4, 0.25, 'triangle'); // C5
+            playTone(audioContext, 659.25, now + 0.15, 0.4, 0.2, 'sine'); // E5
+            playTone(audioContext, 783.99, now + 0.3, 0.4, 0.2, 'sine'); // G5
+            playTone(audioContext, 1046.5, now + 0.45, 0.5, 0.15, 'triangle'); // C6
+            
+            // Harmony notes (softer)
+            playTone(audioContext, 261.63, now, 0.8, 0.1, 'sine'); // C4 (bass)
+            playTone(audioContext, 329.63, now + 0.15, 0.6, 0.08, 'sine'); // E4
+            playTone(audioContext, 392.00, now + 0.3, 0.6, 0.08, 'sine'); // G4
+            
+            // Subtle bell-like overtones
+            playTone(audioContext, 1568, now + 0.1, 0.3, 0.05, 'sine');
+            playTone(audioContext, 2093, now + 0.25, 0.3, 0.04, 'sine');
+            
+            // Gentle reverb-like echo
+            setTimeout(() => {
+                playTone(audioContext, 1046.5, audioContext.currentTime, 0.3, 0.08, 'sine');
+            }, 200);
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                playSendSound(); // Play send sound
+                addMessage(message, true);
+                input.value = '';
+                
+                showTyping();
+                setTimeout(() => {
+                    hideTyping();
+                    const response = generateResponse(message);
+                    addMessage(response);
+                    playResponseSound(); // Play response sound
+                }, 1000 + Math.random() * 1000);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Initialize with focus on input
+        document.getElementById('messageInput').focus();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97fe3fe1e28ec7cf',t:'MTc1ODAwMzUzOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

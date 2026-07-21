@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preparedness UNO - Survival From Death</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .theme-neon {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00ffff;
+        }
+
+        .theme-pastel {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #5a5a5a;
+        }
+
+        .theme-sunset {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #2c2c2c;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .menu-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .game-area {
+            display: none;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            height: calc(100vh - 140px);
+        }
+
+        .main-game {
+            display: flex;
+            flex-direction: column;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+        }
+
+        .current-player {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .play-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .discard-pile {
+            width: 120px;
+            height: 180px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .draw-pile {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100px;
+            height: 150px;
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .draw-pile:hover {
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .player-hand {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+        .card {
+            width: 80px;
+            height: 120px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            position: relative;
+            font-size: 0.8rem;
+            text-align: center;
+            padding: 8px;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+
+        .card.red { background: linear-gradient(135deg, #ff6b6b, #ee5a52); }
+        .card.blue { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+        .card.green { background: linear-gradient(135deg, #95e1d3, #fce38a); }
+        .card.yellow { background: linear-gradient(135deg, #fce38a, #f38181); }
+        .card.wild { background: linear-gradient(135deg, #667eea, #764ba2); }
+
+        .card-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .card-name {
+            font-size: 0.7rem;
+            line-height: 1.1;
+        }
+
+        .sidebar {
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .players-list {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .player-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        .player-item.active {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            max-width: 200px;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        .win-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .win-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            max-width: 500px;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .theme-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-btn.active {
+            border-color: white;
+            transform: scale(1.1);
+        }
+
+        .theme-neon-btn { background: linear-gradient(135deg, #0f0f23, #1a1a2e); }
+        .theme-pastel-btn { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+        .theme-sunset-btn { background: linear-gradient(135deg, #fa709a, #fee140); }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .volume-slider {
+            flex: 1;
+            height: 5px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.3);
+            outline: none;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr auto;
+            }
+            
+            .sidebar {
+                order: -1;
+                max-height: 200px;
+                overflow-y: auto;
+            }
+            
+            .card {
+                width: 60px;
+                height: 90px;
+                font-size: 0.7rem;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🛡️ Preparedness UNO</h1>
+            <p class="subtitle">Survival From Death - Learn While You Play!</p>
+        </div>
+
+        <!-- Menu Screen -->
+        <div id="menuScreen" class="menu-screen">
+            <div class="menu-buttons">
+                <button class="btn" onclick="startGame('local')">🏠 Local Multiplayer</button>
+                <button class="btn" onclick="startGame('online')">🌐 Online Multiplayer</button>
+                <button class="btn" onclick="startGame('ai')">🤖 Practice vs AI</button>
+                <button class="btn" onclick="showSettings()">⚙️ Settings</button>
+            </div>
+            
+            <div class="theme-selector">
+                <div class="theme-btn theme-neon-btn" onclick="changeTheme('neon')" title="Neon Night 🌌"></div>
+                <div class="theme-btn theme-pastel-btn" onclick="changeTheme('pastel')" title="Pastel Calm 🍭"></div>
+                <div class="theme-btn theme-sunset-btn active" onclick="changeTheme('sunset')" title="Sunset Campus 🌅"></div>
+            </div>
+            
+            <div class="volume-control">
+                <span>🔊</span>
+                <input type="range" class="volume-slider" min="0" max="100" value="50" onchange="setVolume(this.value)">
+                <span id="volumeValue">50%</span>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <div id="gameArea" class="game-area">
+            <div class="main-game">
+                <div class="game-info">
+                    <div class="current-player">
+                        Current Player: <span id="currentPlayerName">Player 1</span>
+                    </div>
+                    <div class="game-stats">
+                        <div class="stat">
+                            <div class="stat-value" id="cardsLeft">7</div>
+                            <div class="stat-label">Cards Left</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="roundNumber">1</div>
+                            <div class="stat-label">Round</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="play-area">
+                    <div id="discardPile" class="discard-pile">
+                        🎯
+                    </div>
+                    <div id="drawPile" class="draw-pile" onclick="drawCard()">
+                        DRAW
+                    </div>
+                </div>
+
+                <div id="playerHand" class="player-hand">
+                    <!-- Cards will be generated here -->
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="players-list">
+                    <h3>Players</h3>
+                    <div id="playersList">
+                        <!-- Players will be listed here -->
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="btn" onclick="showRules()">📖 Rules</button>
+                    <button class="btn" onclick="showTips()">💡 Survival Tips</button>
+                    <button class="btn" onclick="endGame()">🚪 Exit Game</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tooltip -->
+    <div id="tooltip" class="tooltip"></div>
+
+    <!-- Win Modal -->
+    <div id="winModal" class="win-modal">
+        <div class="win-content">
+            <h2>🎉 YOU ARE PREPARED! 🎉</h2>
+            <p id="winMessage"></p>
+            <div id="survivalSummary"></div>
+            <button class="btn" onclick="playAgain()" style="margin-top: 20px;">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            players: [],
+            currentPlayer: 0,
+            deck: [],
+            discardPile: [],
+            direction: 1,
+            gameMode: 'local',
+            round: 1,
+            theme: 'sunset'
+        };
+
+        // Card definitions with preparedness items
+        const cardTypes = {
+            red: [
+                { name: 'First Aid Kit', icon: '💊', tip: 'Essential for treating minor injuries during disasters.' },
+                { name: 'Fire Extinguisher', icon: '🧯', tip: 'Critical for putting out small fires before they spread.' },
+                { name: 'Emergency Blanket', icon: '🧥', tip: 'Helps maintain body temperature in cold conditions.' },
+                { name: 'Blood Type Card', icon: '🩸', tip: 'Important medical information for emergency responders.' }
+            ],
+            blue: [
+                { name: 'Water Container', icon: '💧', tip: 'Store at least 3 liters per person per day.' },
+                { name: 'Water Purification', icon: '🚰', tip: 'Tablets to make contaminated water safe to drink.' },
+                { name: 'Rain Collector', icon: '☔', tip: 'Collect and store rainwater for emergency use.' },
+                { name: 'Water Filter', icon: '🔧', tip: 'Remove contaminants from natural water sources.' }
+            ],
+            green: [
+                { name: 'Canned Food', icon: '🥫', tip: 'Non-perishable food that lasts for years.' },
+                { name: 'Energy Snacks', icon: '🍫', tip: 'High-calorie foods for quick energy during emergencies.' },
+                { name: 'Seed Kit', icon: '🌱', tip: 'Grow your own food for long-term survival.' },
+                { name: 'Vitamins', icon: '💊', tip: 'Maintain nutrition when fresh food is unavailable.' }
+            ],
+            yellow: [
+                { name: 'Flashlight', icon: '🔦', tip: 'Necessary during power outages and dark conditions.' },
+                { name: 'Power Bank', icon: '📱', tip: 'Keep communication devices charged during emergencies.' },
+                { name: 'Battery Radio', icon: '📻', tip: 'Stay informed about emergency updates and weather.' },
+                { name: 'Solar Charger', icon: '☀️', tip: 'Renewable power source when electricity is unavailable.' }
+            ],
+            wild: [
+                { name: 'Emergency Plan', icon: '📋', tip: 'Having a plan saves precious time during disasters.' },
+                { name: 'Evacuation Route', icon: '🗺️', tip: 'Know multiple ways to leave your area safely.' },
+                { name: 'Emergency Contact', icon: '📞', tip: 'Keep important phone numbers written down.' },
+                { name: 'Meeting Point', icon: '📍', tip: 'Designate where family members should gather.' }
+            ]
+        };
+
+        const actionCards = [
+            { type: 'skip', name: 'Skip Turn', icon: '⏭️', tip: 'Next player loses their turn - like being unprepared!' },
+            { type: 'reverse', name: 'Reverse', icon: '🔄', tip: 'Change direction - adapt to changing situations!' },
+            { type: 'draw2', name: 'Draw 2', icon: '+2', tip: 'Next player draws 2 - help others prepare!' },
+            { type: 'wild', name: 'Wild Card', icon: '🌈', tip: 'Choose any color - be flexible in emergencies!' },
+            { type: 'wilddraw4', name: 'Wild +4', icon: '+4', tip: 'Ultimate preparation - choose color and next player draws 4!' }
+        ];
+
+        // Initialize game
+        function initGame() {
+            loadSettings();
+            createDeck();
+            setupEventListeners();
+        }
+
+        function loadSettings() {
+            const savedTheme = localStorage.getItem('preparednessUnoTheme') || 'sunset';
+            const savedVolume = localStorage.getItem('preparednessUnoVolume') || '50';
+            
+            changeTheme(savedTheme);
+            setVolume(savedVolume);
+            document.querySelector('.volume-slider').value = savedVolume;
+        }
+
+        function changeTheme(theme) {
+            document.body.className = `theme-${theme}`;
+            gameState.theme = theme;
+            localStorage.setItem('preparednessUnoTheme', theme);
+            
+            // Update active theme button
+            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.theme-${theme}-btn`).classList.add('active');
+        }
+
+        function setVolume(value) {
+            document.getElementById('volumeValue').textContent = value + '%';
+            localStorage.setItem('preparednessUnoVolume', value);
+        }
+
+        function createDeck() {
+            gameState.deck = [];
+            
+            // Add regular cards
+            Object.keys(cardTypes).forEach(color => {
+                if (color !== 'wild') {
+                    cardTypes[color].forEach(cardType => {
+                        // Add 2 of each regular card
+                        for (let i = 0; i < 2; i++) {
+                            gameState.deck.push({
+                                color: color,
+                                type: 'regular',
+                                name: cardType.name,
+                                icon: cardType.icon,
+                                tip: cardType.tip,
+                                id: Math.random().toString(36).substr(2, 9)
+                            });
+                        }
+                    });
+                }
+            });
+
+            // Add action cards
+            ['red', 'blue', 'green', 'yellow'].forEach(color => {
+                actionCards.slice(0, 3).forEach(action => { // Skip, Reverse, Draw 2
+                    for (let i = 0; i < 2; i++) {
+                        gameState.deck.push({
+                            color: color,
+                            type: action.type,
+                            name: action.name,
+                            icon: action.icon,
+                            tip: action.tip,
+                            id: Math.random().toString(36).substr(2, 9)
+                        });
+                    }
+                });
+            });
+
+            // Add wild cards
+            for (let i = 0; i < 4; i++) {
+                gameState.deck.push({
+                    color: 'wild',
+                    type: 'wild',
+                    name: 'Wild Card',
+                    icon: '🌈',
+                    tip: 'Choose any color - be flexible in emergencies!',
+                    id: Math.random().toString(36).substr(2, 9)
+                });
+            }
+
+            for (let i = 0; i < 4; i++) {
+                gameState.deck.push({
+                    color: 'wild',
+                    type: 'wilddraw4',
+                    name: 'Wild +4',
+                    icon: '+4',
+                    tip: 'Ultimate preparation - choose color and next player draws 4!',
+                    id: Math.random().toString(36).substr(2, 9)
+                });
+            }
+
+            shuffleDeck();
+        }
+
+        function shuffleDeck() {
+            for (let i = gameState.deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameState.deck[i], gameState.deck[j]] = [gameState.deck[j], gameState.deck[i]];
+            }
+        }
+
+        function startGame(mode) {
+            gameState.gameMode = mode;
+            
+            // Initialize players based on mode
+            if (mode === 'local') {
+                const playerCount = parseInt(prompt('How many players? (2-8)', '4')) || 4;
+                gameState.players = [];
+                for (let i = 1; i <= Math.min(Math.max(playerCount, 2), 8); i++) {
+                    gameState.players.push({
+                        name: `Player ${i}`,
+                        hand: [],
+                        id: i
+                    });
+                }
+            } else if (mode === 'ai') {
+                gameState.players = [
+                    { name: 'You', hand: [], id: 1 },
+                    { name: 'AI Opponent', hand: [], id: 2 }
+                ];
+            }
+
+            // Deal initial cards
+            gameState.players.forEach(player => {
+                for (let i = 0; i < 7; i++) {
+                    player.hand.push(gameState.deck.pop());
+                }
+            });
+
+            // Set first discard card
+            let firstCard;
+            do {
+                firstCard = gameState.deck.pop();
+            } while (firstCard.type === 'wilddraw4'); // Can't start with Wild +4
+            
+            gameState.discardPile = [firstCard];
+
+            // Show game area
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'grid';
+            
+            updateGameDisplay();
+        }
+
+        function updateGameDisplay() {
+            // Update current player
+            document.getElementById('currentPlayerName').textContent = gameState.players[gameState.currentPlayer].name;
+            
+            // Update cards left
+            document.getElementById('cardsLeft').textContent = gameState.players[gameState.currentPlayer].hand.length;
+            
+            // Update round
+            document.getElementById('roundNumber').textContent = gameState.round;
+            
+            // Update discard pile
+            const topCard = gameState.discardPile[gameState.discardPile.length - 1];
+            const discardPile = document.getElementById('discardPile');
+            discardPile.className = `discard-pile card ${topCard.color}`;
+            discardPile.innerHTML = `
+                <div class="card-icon">${topCard.icon}</div>
+                <div class="card-name">${topCard.name}</div>
+            `;
+            
+            // Update player hand
+            updatePlayerHand();
+            
+            // Update players list
+            updatePlayersList();
+        }
+
+        function updatePlayerHand() {
+            const handElement = document.getElementById('playerHand');
+            const currentPlayerHand = gameState.players[gameState.currentPlayer].hand;
+            
+            handElement.innerHTML = '';
+            currentPlayerHand.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = `card ${card.color}`;
+                cardElement.innerHTML = `
+                    <div class="card-icon">${card.icon}</div>
+                    <div class="card-name">${card.name}</div>
+                `;
+                cardElement.onclick = () => playCard(index);
+                cardElement.onmouseenter = (e) => showTooltip(e, card.tip);
+                cardElement.onmouseleave = hideTooltip;
+                handElement.appendChild(cardElement);
+            });
+        }
+
+        function updatePlayersList() {
+            const playersListElement = document.getElementById('playersList');
+            playersListElement.innerHTML = '';
+            
+            gameState.players.forEach((player, index) => {
+                const playerElement = document.createElement('div');
+                playerElement.className = `player-item ${index === gameState.currentPlayer ? 'active' : ''}`;
+                playerElement.innerHTML = `
+                    <span>${player.name}</span>
+                    <span>${player.hand.length} cards</span>
+                `;
+                playersListElement.appendChild(playerElement);
+            });
+        }
+
+        function playCard(cardIndex) {
+            const card = gameState.players[gameState.currentPlayer].hand[cardIndex];
+            const topCard = gameState.discardPile[gameState.discardPile.length - 1];
+            
+            // Check if card can be played
+            if (!canPlayCard(card, topCard)) {
+                alert('You cannot play this card! It must match the color, type, or be a wild card.');
+                return;
+            }
+            
+            // Remove card from hand and add to discard pile
+            gameState.players[gameState.currentPlayer].hand.splice(cardIndex, 1);
+            gameState.discardPile.push(card);
+            
+            // Handle special card effects
+            handleCardEffect(card);
+            
+            // Check for win condition
+            if (gameState.players[gameState.currentPlayer].hand.length === 0) {
+                showWinScreen();
+                return;
+            }
+            
+            // Move to next player (unless skipped by card effect)
+            if (!card.skipNextTurn) {
+                nextPlayer();
+            }
+            
+            updateGameDisplay();
+            
+            // AI turn if playing against AI
+            if (gameState.gameMode === 'ai' && gameState.currentPlayer === 1) {
+                setTimeout(aiTurn, 1000);
+            }
+        }
+
+        function canPlayCard(card, topCard) {
+            return card.color === 'wild' || 
+                   card.color === topCard.color || 
+                   card.type === topCard.type ||
+                   card.name === topCard.name;
+        }
+
+        function handleCardEffect(card) {
+            switch (card.type) {
+                case 'skip':
+                    nextPlayer();
+                    break;
+                case 'reverse':
+                    gameState.direction *= -1;
+                    if (gameState.players.length === 2) {
+                        nextPlayer(); // In 2-player game, reverse acts like skip
+                    }
+                    break;
+                case 'draw2':
+                    nextPlayer();
+                    drawCards(2);
+                    break;
+                case 'wild':
+                    chooseColor();
+                    break;
+                case 'wilddraw4':
+                    chooseColor();
+                    nextPlayer();
+                    drawCards(4);
+                    break;
+            }
+        }
+
+        function chooseColor() {
+            const colors = ['red', 'blue', 'green', 'yellow'];
+            const colorNames = ['Red (Emergency)', 'Blue (Water)', 'Green (Food)', 'Yellow (Power)'];
+            
+            let choice = prompt(`Choose a color:\n1. ${colorNames[0]}\n2. ${colorNames[1]}\n3. ${colorNames[2]}\n4. ${colorNames[3]}`, '1');
+            choice = parseInt(choice) || 1;
+            choice = Math.max(1, Math.min(4, choice)) - 1;
+            
+            // Update the top card color
+            gameState.discardPile[gameState.discardPile.length - 1].color = colors[choice];
+        }
+
+        function drawCard() {
+            if (gameState.deck.length === 0) {
+                reshuffleDeck();
+            }
+            
+            const card = gameState.deck.pop();
+            gameState.players[gameState.currentPlayer].hand.push(card);
+            
+            nextPlayer();
+            updateGameDisplay();
+            
+            if (gameState.gameMode === 'ai' && gameState.currentPlayer === 1) {
+                setTimeout(aiTurn, 1000);
+            }
+        }
+
+        function drawCards(count) {
+            for (let i = 0; i < count; i++) {
+                if (gameState.deck.length === 0) {
+                    reshuffleDeck();
+                }
+                const card = gameState.deck.pop();
+                gameState.players[gameState.currentPlayer].hand.push(card);
+            }
+        }
+
+        function reshuffleDeck() {
+            const topCard = gameState.discardPile.pop();
+            gameState.deck = [...gameState.discardPile];
+            gameState.discardPile = [topCard];
+            shuffleDeck();
+        }
+
+        function nextPlayer() {
+            gameState.currentPlayer = (gameState.currentPlayer + gameState.direction + gameState.players.length) % gameState.players.length;
+        }
+
+        function aiTurn() {
+            const aiHand = gameState.players[1].hand;
+            const topCard = gameState.discardPile[gameState.discardPile.length - 1];
+            
+            // Find playable cards
+            const playableCards = aiHand.map((card, index) => ({ card, index }))
+                .filter(({ card }) => canPlayCard(card, topCard));
+            
+            if (playableCards.length > 0) {
+                // AI plays a random playable card
+                const randomCard = playableCards[Math.floor(Math.random() * playableCards.length)];
+                
+                // Remove card from AI hand
+                gameState.players[1].hand.splice(randomCard.index, 1);
+                gameState.discardPile.push(randomCard.card);
+                
+                // Handle card effects
+                if (randomCard.card.type === 'wild' || randomCard.card.type === 'wilddraw4') {
+                    // AI chooses random color
+                    const colors = ['red', 'blue', 'green', 'yellow'];
+                    randomCard.card.color = colors[Math.floor(Math.random() * colors.length)];
+                }
+                
+                handleCardEffect(randomCard.card);
+                
+                // Check AI win
+                if (gameState.players[1].hand.length === 0) {
+                    showWinScreen();
+                    return;
+                }
+            } else {
+                // AI draws a card
+                if (gameState.deck.length === 0) {
+                    reshuffleDeck();
+                }
+                const card = gameState.deck.pop();
+                gameState.players[1].hand.push(card);
+            }
+            
+            if (!gameState.players[1].skipNextTurn) {
+                nextPlayer();
+            }
+            
+            updateGameDisplay();
+        }
+
+        function showWinScreen() {
+            const winner = gameState.players[gameState.currentPlayer];
+            document.getElementById('winMessage').textContent = `${winner.name} wins this round!`;
+            
+            // Show survival tips summary
+            const playedCards = gameState.discardPile.slice(-10); // Last 10 cards played
+            const tips = playedCards.map(card => `• ${card.tip}`).join('\n');
+            document.getElementById('survivalSummary').innerHTML = `
+                <h3>🎓 Survival Knowledge Gained:</h3>
+                <div style="text-align: left; margin: 15px 0; font-size: 0.9rem;">
+                    ${tips.split('\n').map(tip => `<p>${tip}</p>`).join('')}
+                </div>
+            `;
+            
+            document.getElementById('winModal').style.display = 'flex';
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 3000);
+                }, i * 100);
+            }
+        }
+
+        function playAgain() {
+            document.getElementById('winModal').style.display = 'none';
+            gameState.round++;
+            
+            // Reset hands
+            gameState.players.forEach(player => {
+                player.hand = [];
+            });
+            
+            // Create new deck and deal cards
+            createDeck();
+            gameState.players.forEach(player => {
+                for (let i = 0; i < 7; i++) {
+                    player.hand.push(gameState.deck.pop());
+                }
+            });
+            
+            // Reset game state
+            gameState.currentPlayer = 0;
+            gameState.direction = 1;
+            
+            // Set first discard card
+            let firstCard;
+            do {
+                firstCard = gameState.deck.pop();
+            } while (firstCard.type === 'wilddraw4');
+            
+            gameState.discardPile = [firstCard];
+            
+            updateGameDisplay();
+        }
+
+        function endGame() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('menuScreen').style.display = 'block';
+            
+            // Reset game state
+            gameState = {
+                players: [],
+                currentPlayer: 0,
+                deck: [],
+                discardPile: [],
+                direction: 1,
+                gameMode: 'local',
+                round: 1,
+                theme: gameState.theme
+            };
+        }
+
+        function showTooltip(event, text) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.textContent = text;
+            tooltip.style.left = event.pageX + 10 + 'px';
+            tooltip.style.top = event.pageY - 10 + 'px';
+            tooltip.classList.add('show');
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').classList.remove('show');
+        }
+
+        function showRules() {
+            alert(`🎮 PREPAREDNESS UNO RULES 🎮
+
+🎯 OBJECTIVE: Be the first to play all your cards and become "Prepared!"
+
+🃏 HOW TO PLAY:
+• Match the color, type, or name of the top card
+• Wild cards can be played anytime
+• Draw a card if you can't play
+
+🎴 SPECIAL CARDS:
+• Skip (⏭️): Next player loses their turn
+• Reverse (🔄): Change play direction  
+• Draw 2 (+2): Next player draws 2 cards
+• Wild (🌈): Choose any color
+• Wild +4 (+4): Choose color, next player draws 4
+
+🎓 EDUCATIONAL BONUS:
+• Hover over cards to learn survival tips
+• Each card teaches disaster preparedness
+• Win to see your survival knowledge summary!
+
+📱 CONTROLS:
+• Click cards to play them
+• Click DRAW to draw a card
+• D key = Draw card
+• N key = Next player (local mode)`);
+        }
+
+        function showTips() {
+            const tips = [
+                "💧 Store 1 gallon of water per person per day for at least 3 days",
+                "🥫 Keep a 3-day supply of non-perishable food for each person",
+                "🔦 Have flashlights and extra batteries - avoid candles",
+                "📻 Battery-powered or hand crank radio for emergency updates",
+                "💊 First aid kit with bandages, antiseptic, and medications",
+                "🧥 Emergency blankets to maintain body temperature",
+                "📱 Keep devices charged with power banks and car chargers",
+                "💸 Have cash on hand - ATMs may not work during disasters",
+                "🗺️ Know multiple evacuation routes from your area",
+                "📋 Create a family emergency plan and practice it regularly"
+            ];
+            
+            const randomTip = tips[Math.floor(Math.random() * tips.length)];
+            alert(`💡 SURVIVAL TIP 💡\n\n${randomTip}\n\n🎓 Knowledge is your best preparation tool!`);
+        }
+
+        function setupEventListeners() {
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (document.getElementById('gameArea').style.display === 'grid') {
+                    switch (e.key.toLowerCase()) {
+                        case 'd':
+                            drawCard();
+                            break;
+                        case 'n':
+                            if (gameState.gameMode === 'local') {
+                                nextPlayer();
+                                updateGameDisplay();
+                            }
+                            break;
+                    }
+                }
+            });
+        }
+
+        // Initialize the game when page loads
+        window.onload = initGame;
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97f7861356901d39',t:'MTc1NzkzMzAxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
